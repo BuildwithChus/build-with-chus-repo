@@ -77,7 +77,7 @@ jobs:
       - name: Check no hardcoded local machine paths in studio/ or demos/
         run: |
           python3 - <<'EOF'
-          import re, subprocess, sys
+          import os, re, subprocess, sys
 
           tracked = subprocess.check_output(["git", "ls-files", "-z", "studio", "demos"]).split(b"\0")
           files = [f.decode("utf-8") for f in tracked if f]
@@ -85,6 +85,8 @@ jobs:
           errors = []
 
           for path in files:
+              if os.path.islink(path) or os.path.isdir(path):
+                  continue
               try:
                   with open(path, "r", encoding="utf-8") as f:
                       content = f.read()
