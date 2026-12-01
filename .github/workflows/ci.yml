@@ -1,0 +1,109 @@
+name: Studio & Repo Safety CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  studio-checks:
+    name: Studio Typecheck & Unit Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:lib
+
+  repo-safety:
+    name: Public Repo Safety & Adapter Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON files
+        run: |
+          python3 - <<'EOF'
+          import glob, json, sys
+
+          paths = sorted(set(
+              ["brand/tokens.json", "studio/package.json"]
+              + glob.glob("content/templates/*.json")
+              + glob.glob("content/**/project.json", recursive=True)
+          ))
+          for path in paths:
+              with open(path, "r", encoding="utf-8") as f:
+                  json.load(f)
+              print(f"OK JSON: {path}")
+          EOF
+
+      - name: Check no tracked private files, .env files, or heavy media binaries
+        run: |
+          python3 - <<'EOF'
+          import re, subprocess, sys
+
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
+          files = [f.decode("utf-8") for f in tracked if f]
+          errors = []
+
+          media_re = re.compile(r"\.(mp4|mov|mkv|webm|avi|wav|mp3|m4a|aiff|flac|aac|psd|prproj|drp|fcpxml)$", re.IGNORECASE)
+          for path in files:
+              if path.startswith("private/"):
+                  errors.append(f"Tracked file in private/: {path}")
+              if re.search(r"(^|/)\.env(\.|$)", path) and not path.endswith(".env.example"):
+                  errors.append(f"Tracked .env file: {path}")
+              if media_re.search(path):
+                  errors.append(f"Tracked heavy media file: {path}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"OK: checked {len(files)} tracked files for private/env/media leaks.")
+          EOF
+
+      - name: Check no hardcoded local machine paths in studio/ or demos/
+        run: |
+          python3 - <<'EOF'
+          import re, subprocess, sys
+
+          tracked = subprocess.check_output(["git", "ls-files", "-z", "studio", "demos"]).split(b"\0")
+          files = [f.decode("utf-8") for f in tracked if f]
+          path_re = re.compile(r"(/Users/[A-Za-z0-9._-]+/|C:\\\\Users\\\\[A-Za-z0-9._-]+\\\\)")
+          errors = []
+
+          for path in files:
+              try:
+                  with open(path, "r", encoding="utf-8") as f:
+                      content = f.read()
+              except UnicodeDecodeError:
+                  continue
+              if path_re.search(content):
+                  errors.append(f"Hardcoded local path in {path}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"OK: scanned {len(files)} files in studio/ and demos/ for local machine paths.")
+          EOF
+
+      - name: Verify cross-IDE skills symlink
+        run: |
+          target="$(readlink .claude/skills)"
+          if [ "$target" != "../.agents/skills" ]; then
+            echo "Expected .claude/skills -> ../.agents/skills, got: $target" >&2
+            exit 1
+          fi
+          echo "OK: .claude/skills -> $target"

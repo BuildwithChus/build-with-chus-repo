@@ -1,0 +1,30 @@
+name: Video Topic Idea
+description: Suggest a software, AI, or builder concept for a future Build with Chus Short or Long-form video.
+title: "[Topic]: "
+labels: ["topic-idea"]
+body:
+  - type: input
+    id: concept
+    attributes:
+      label: What concept or tool should we demystify?
+      placeholder: "e.g., How MCP servers actually talk to your editor"
+    validations:
+      required: true
+  - type: dropdown
+    id: persona
+    attributes:
+      label: Who is this most helpful for?
+      options:
+        - Product Manager
+        - UX/UI Designer
+        - Founder / Solo Builder
+        - Curious Non-Dev / All Builders
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: What feels confusing or over-hyped about it today?
+      description: What real problem are you running into when building with it?
+    validations:
+      required: true

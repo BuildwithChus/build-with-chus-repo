@@ -1,0 +1,32 @@
+{
+  "id": "YYYY-NNN-example-slug",
+  "slug": "example-slug",
+  "format": "short",
+  "series": "60-second-fundamentals",
+  "stage": "idea",
+  "voiceMode": "real",
+  "targetDurationSec": 55,
+  "gates": {
+    "gate1_brief": {
+      "approved": false,
+      "approvedAt": null,
+      "notes": ""
+    },
+    "gate2_script": {
+      "approved": false,
+      "approvedAt": null,
+      "notes": ""
+    },
+    "gate3_publish": {
+      "approved": false,
+      "approvedAt": null,
+      "notes": ""
+    }
+  },
+  "demoPath": null,
+  "remotionCompositionId": null,
+  "relatedContent": {
+    "parentLongFormId": null,
+    "childShortIds": []
+  }
+}

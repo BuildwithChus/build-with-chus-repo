@@ -1,0 +1,16 @@
+---
+description: Canonical Build with Chus studio rules, roles, brand system, and workflow skills
+alwaysApply: true
+---
+
+# Cursor Adapter — Build with Chus Studio
+
+`AGENTS.md` and `.agents/` are the single source of truth for this repository. Do not duplicate rules here.
+
+1. Read `AGENTS.md` at the repo root for the mission, 9-agent crew, and 3 Hard Director Gates.
+2. Follow all canonical rules in `.agents/rules/`:
+   - `.agents/rules/00-studio-workflow.md`
+   - `.agents/rules/01-brand-and-voice.md`
+   - `.agents/rules/02-public-repo-safety.md`
+3. Use specialist personas in `.agents/roles/` and procedures in `.agents/skills/*/SKILL.md`.
+4. Enforce `brand/tokens.json`, `brand/brand-bible.md`, and `brand/voice-and-anti-hype.md` across all outputs.

@@ -1,0 +1,37 @@
+{
+  "projectId": "YYYY-NNN-example-slug",
+  "format": "short",
+  "fps": 30,
+  "theme": "light",
+  "scenes": [
+    {
+      "sceneId": "scene-01-hook",
+      "beatRef": "Beat 1 — Hook",
+      "startSec": 0,
+      "durationSec": 4,
+      "layout": "title-card",
+      "narration": "Placeholder opening hook line.",
+      "visualElements": [
+        "Stepped pixel corner accents",
+        "2-node diagram contrasting expectation vs reality"
+      ],
+      "chusePose": "thinking",
+      "audioCue": "subtle-pop",
+      "captionHighlightWords": ["actually"]
+    },
+    {
+      "sceneId": "scene-02-mental-model",
+      "beatRef": "Beat 2 — The Mental Model",
+      "startSec": 4,
+      "durationSec": 12,
+      "layout": "diagram",
+      "narration": "Placeholder mental model explanation.",
+      "visualElements": [
+        "3-step flowchart with spark cyan (#22D3EE) active state"
+      ],
+      "chusePose": "none",
+      "audioCue": "soft-whoosh",
+      "captionHighlightWords": ["snapshot", "pointer"]
+    }
+  ]
+}

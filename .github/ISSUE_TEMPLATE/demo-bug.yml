@@ -1,0 +1,35 @@
+name: Demo Bug Report
+description: Report a broken setup step, bug, or confusing instruction in a viewer demo under demos/.
+title: "[Demo Bug]: "
+labels: ["bug", "demos"]
+body:
+  - type: input
+    id: demo-id
+    attributes:
+      label: Demo folder ID
+      description: Matching folder name inside `demos/` (e.g., `2026-001-how-git-actually-works`).
+      placeholder: "2026-001-..."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS & Runtime
+      description: Your operating system and Node / Python / tool version.
+      placeholder: "macOS 15, Node 22.x"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands you ran from the demo's README.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs actual behavior
+      description: What happened instead, including any terminal error output.
+    validations:
+      required: true

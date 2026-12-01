@@ -1,0 +1,63 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Dependencies & Build Outputs
+node_modules/
+.pnp
+.pnp.js
+.remotion/
+studio/out/
+studio/dist/
+studio/.cache/
+demos/**/dist/
+demos/**/build/
+demos/**/.next/
+demos/**/.venv/
+demos/**/__pycache__/
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+credentials*.json
+service-account*.json
+
+# Private Studio Scratch & Raw Assets
+private/
+
+# Heavy Media Binaries & NLE Project Files (across content/)
+content/**/*.mp4
+content/**/*.mov
+content/**/*.mkv
+content/**/*.webm
+content/**/*.avi
+content/**/*.wav
+content/**/*.mp3
+content/**/*.m4a
+content/**/*.aiff
+content/**/*.flac
+content/**/*.aac
+content/**/*.psd
+content/**/*.prproj
+content/**/*.drp
+content/**/*.fcpxml
+content/**/raw/
+content/**/renders/
+content/**/audio/
+
+# Keep brand & reference PNG/SVG assets tracked
+!brand/assets/**/*.png
+!brand/assets/**/*.svg
+!references/**/*.png
+!references/**/*.svg
