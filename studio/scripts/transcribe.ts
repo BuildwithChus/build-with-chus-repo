@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import {
   normalizeWhisperTimestamps,
+  timestampsToSrt,
   type AudioTimestampFile,
   type WhisperInput,
 } from "../src/lib/timestamps.ts";
@@ -270,6 +271,9 @@ function main(): void {
       "utf-8",
     );
 
+    const srtPath = path.join(args.outputDir, "captions.srt");
+    fs.writeFileSync(srtPath, timestampsToSrt(words), "utf-8");
+
     console.log(
       [
         "Transcription complete:",
@@ -277,6 +281,7 @@ function main(): void {
         `  Duration:   ${durationSec}s`,
         args.normalize ? `  Audio:      ${normalizedPath}` : undefined,
         `  Timestamps: ${timestampsPath}`,
+        `  Subtitles:  ${srtPath}`,
       ]
         .filter(Boolean)
         .join("\n"),

@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  formatSrtTimestamp,
   frameToSec,
   getActiveWordIndex,
   getDurationInFramesFromTimestamps,
@@ -9,6 +10,7 @@ import {
   normalizeWhisperTimestamps,
   secToFrame,
   splitEmDashWords,
+  timestampsToSrt,
 } from "./timestamps.ts";
 import {
   getActiveScene,
@@ -184,6 +186,44 @@ describe("timestamps utilities", () => {
     assert.equal(
       chunks[1].words.map((w) => w.word).join(" "),
       "snapshots",
+    );
+  });
+
+  it("formats SRT timestamps cleanly including minute and hour rollover", () => {
+    assert.equal(formatSrtTimestamp(0), "00:00:00,000");
+    assert.equal(formatSrtTimestamp(1.358), "00:00:01,358");
+    assert.equal(formatSrtTimestamp(59.9999), "00:01:00,000");
+    assert.equal(formatSrtTimestamp(3661.045), "01:01:01,045");
+  });
+
+  it("exports non-overlapping SRT cues from word timestamps", () => {
+    assert.equal(timestampsToSrt([]), "");
+
+    const srt = timestampsToSrt(
+      [
+        { word: "Your", startSec: 0.0, endSec: 0.25 },
+        { word: "AI", startSec: 0.26, endSec: 0.5 },
+        { word: "starts", startSec: 0.51, endSec: 0.9 },
+        { word: "focused.", startSec: 0.91, endSec: 1.5 },
+        { word: "Keep", startSec: 1.4, endSec: 1.7 },
+        { word: "it", startSec: 1.71, endSec: 1.9 },
+        { word: "clean.", startSec: 1.91, endSec: 2.3 },
+      ],
+      { maxCharsPerLine: 26 },
+    );
+
+    assert.equal(
+      srt,
+      [
+        "1",
+        "00:00:00,000 --> 00:00:01,400",
+        "Your AI starts focused.",
+        "",
+        "2",
+        "00:00:01,400 --> 00:00:02,300",
+        "Keep it clean.",
+        "",
+      ].join("\n"),
     );
   });
 });

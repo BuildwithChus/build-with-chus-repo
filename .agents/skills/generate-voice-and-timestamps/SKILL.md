@@ -24,7 +24,7 @@ Executes the `audio` stage right after **Director Gate 2** approval (`gates.gate
    ```
    - Uses `~/.cache/whisper/ggml-base.en.bin` by default (override via `--model` or `WHISPER_MODEL_PATH`).
    - Normalizes voiceover to `-14 LUFS` / `-1.5 dBTP` at `48kHz` (`voice-normalized.wav`).
-   - Emits `audio/timestamps.json` (`{ durationSec, source: "whisper-cli", words }`).
+   - Emits `audio/timestamps.json` (`{ durationSec, source: "whisper-cli", words }`) and `audio/captions.srt`.
 
 ## Mode B — Optional Fast Shorts via ElevenLabs TTS
 
@@ -33,10 +33,14 @@ Executes the `audio` stage right after **Director Gate 2** approval (`gates.gate
    ```bash
    npm run audio:tts -- ../content/shorts/<YYYY-NNN-slug>/script.md ../content/shorts/<YYYY-NNN-slug>/audio
    ```
-   - Strips markdown headers/stage cues, calls ElevenLabs `with-timestamps`, normalizes to `-14 LUFS` (`voice-normalized.mp3`), and writes `audio/timestamps.json` (`{ durationSec, source: "elevenlabs", words }`).
+   - Strips markdown headers/stage cues, calls ElevenLabs `with-timestamps`, normalizes to `-14 LUFS` (`voice-normalized.mp3`), and writes `audio/timestamps.json` (`{ durationSec, source: "elevenlabs", words }`) plus `audio/captions.srt`.
 
 ## Pre-Handoff Verification
 
 1. Spot-check `audio/timestamps.json` for domain terms (`Git`, `Chus`, `API`, `LLM`, `context window`) and fix obvious homophone typos in `timestamps.json` without shifting `startSec`/`endSec`.
-2. Confirm `durationSec` matches the target pacing from `storyboard.json` (e.g. `<= 58s` for Shorts).
-3. Update `project.json` (`stage: "production"`) and `content/backlog.md`, then hand off to **Motion Engineer** (`build-remotion-scene`).
+2. Export final English YouTube subtitles to `renders/captions.srt` (especially after any homophone edits in `timestamps.json`):
+   ```bash
+   npm run audio:srt -- ../content/<format>/<YYYY-NNN-slug>/audio/timestamps.json ../content/<format>/<YYYY-NNN-slug>/renders/captions.srt
+   ```
+3. Confirm `durationSec` matches the target pacing from `storyboard.json` (e.g. `<= 58s` for Shorts).
+4. Update `project.json` (`stage: "production"`) and `content/backlog.md`, then hand off to **Motion Engineer** (`build-remotion-scene`).

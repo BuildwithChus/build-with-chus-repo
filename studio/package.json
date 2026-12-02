@@ -10,6 +10,7 @@
     "test:lib": "node --experimental-strip-types --test src/lib/timestamps.test.ts",
     "audio:transcribe": "node --experimental-strip-types scripts/transcribe.ts",
     "audio:tts": "node --experimental-strip-types scripts/tts-elevenlabs.ts",
+    "audio:srt": "node --experimental-strip-types scripts/export-srt.ts",
     "render:sample-thumb": "remotion still src/index.ts SampleThumbnail out/sample-thumbnail.png",
     "render:sample-xcard": "remotion still src/index.ts SampleXCard out/sample-x-card.png",
     "render:sample-short": "remotion render src/index.ts SampleShort out/sample-short.mp4",

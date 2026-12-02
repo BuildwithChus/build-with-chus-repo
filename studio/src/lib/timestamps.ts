@@ -340,3 +340,42 @@ export function groupWordsIntoLines(
 
   return chunks;
 }
+
+export function formatSrtTimestamp(sec: number): string {
+  const totalMs = Math.round(Math.max(0, sec) * 1000);
+  const ms = totalMs % 1000;
+  const totalSec = Math.floor(totalMs / 1000);
+  const s = totalSec % 60;
+  const totalMin = Math.floor(totalSec / 60);
+  const m = totalMin % 60;
+  const h = Math.floor(totalMin / 60);
+
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(ms).padStart(3, "0")}`;
+}
+
+export function timestampsToSrt(
+  words: WordTimestamp[],
+  opts?: {
+    maxCharsPerLine?: number;
+    minDurationSec?: number;
+  },
+): string {
+  if (words.length === 0) return "";
+
+  const maxCharsPerLine = opts?.maxCharsPerLine ?? 42;
+  const minDurationSec = opts?.minDurationSec ?? 0.05;
+  const chunks = groupWordsIntoLines(splitEmDashWords(words), maxCharsPerLine);
+
+  const blocks = chunks.map((chunk, idx) => {
+    const startSec = Math.max(0, chunk.startSec);
+    let endSec = Math.max(startSec + minDurationSec, chunk.endSec);
+    const next = chunks[idx + 1];
+    if (next) {
+      endSec = Math.max(startSec, Math.min(endSec, next.startSec));
+    }
+    const text = chunk.words.map((w) => w.word).join(" ");
+    return `${idx + 1}\n${formatSrtTimestamp(startSec)} --> ${formatSrtTimestamp(endSec)}\n${text}`;
+  });
+
+  return `${blocks.join("\n\n")}\n`;
+}

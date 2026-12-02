@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   normalizeElevenLabsAlignment,
+  timestampsToSrt,
   type AudioTimestampFile,
   type ElevenLabsAlignmentInput,
 } from "../src/lib/timestamps.ts";
@@ -366,6 +367,9 @@ async function main(): Promise<void> {
     "utf-8",
   );
 
+  const srtPath = path.join(args.outputDir, "captions.srt");
+  fs.writeFileSync(srtPath, timestampsToSrt(words), "utf-8");
+
   console.log(
     [
       "ElevenLabs TTS complete:",
@@ -374,6 +378,7 @@ async function main(): Promise<void> {
       `  Raw audio:  ${rawAudioPath}`,
       args.normalize ? `  Normalized: ${normalizedPath}` : undefined,
       `  Timestamps: ${timestampsPath}`,
+      `  Subtitles:  ${srtPath}`,
     ]
       .filter(Boolean)
       .join("\n"),

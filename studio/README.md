@@ -19,6 +19,7 @@ npm run typecheck              # Type-check all compositions and utils
 npm run test:lib               # Run unit tests for timestamps & storyboard utils
 npm run audio:transcribe -- <audio> <outDir>  # Local whisper-cli + -14 LUFS normalize
 npm run audio:tts -- <script> <outDir>        # ElevenLabs TTS + word alignment
+npm run audio:srt -- <timestamps> <out.srt>   # Export clean English .srt for YouTube CC
 npm run render:sample-thumb    # Render sample 1280x720 thumbnail to out/
 npm run render:sample-xcard    # Render sample 1600x900 X card to out/
 npm run render:sample-short    # Render sample 1080x1920 Short MP4 to out/

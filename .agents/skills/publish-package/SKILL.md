@@ -25,5 +25,6 @@ Executes **Distribution Lead** (`.agents/roles/distribution-lead.md`) to prepare
 4. **Extract Shorts Spin-Offs (Long-form only)**:
    - Propose 2–3 standalone 45–60s Short ideas derived from the Long-form video and log them with **Showrunner** in `content/backlog.md`.
 5. **Prepare Gate 3 Review**:
+   - Confirm `renders/captions.srt` is generated from `audio/timestamps.json` via `npm run audio:srt` inside `studio/` (clean English YouTube CC file for search indexing, accessibility, and auto-translate).
    - Update `project.json` `stage` to `"gate3_review"` and sync `content/backlog.md`.
-   - Present final render/scenes, thumbnail PNG, and `metadata.md` to **Chus** for **Gate 3** approval.
+   - Present final render/scenes, thumbnail PNG, `renders/captions.srt`, and `metadata.md` to **Chus** for **Gate 3** approval.

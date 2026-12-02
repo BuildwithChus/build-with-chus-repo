@@ -19,6 +19,7 @@
 - **Headline Copy (`<= 4 words`)**: `CONTEXT ≠ MEMORY`
 - **Rendered File Path (gitignored)**: `renders/thumbnail.png`
 - **Rendered Short MP4 (gitignored)**: `renders/final.mp4`
+- **Subtitles File Path (gitignored)**: `renders/captions.srt` (English YouTube CC exported from `audio/timestamps.json`)
 
 ### Description
 ```text

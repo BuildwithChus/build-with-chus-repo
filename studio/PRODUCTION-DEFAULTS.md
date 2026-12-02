@@ -23,3 +23,4 @@ Canonical recording, NLE, and audio defaults for **Build with Chus**.
 - **Loudness target**: `-14 LUFS` integrated, `-1.5 dBTP` true peak, `48kHz` stereo WAV (`-14 LUFS` MP3 for ElevenLabs).
 - **Real voice (default)**: Record raw take to gitignored `content/<format>/<id>/audio/voice-raw.wav` and run `npm run audio:transcribe` inside `studio/` (uses local `whisper-cli` + `~/.cache/whisper/ggml-base.en.bin`).
 - **Optional AI/cloned voice**: Populate `studio/.env` from `studio/.env.example` and run `npm run audio:tts` inside `studio/` to generate audio + `audio/timestamps.json` via ElevenLabs.
+- **YouTube Subtitles (`.srt`)**: Both `audio:transcribe` and `audio:tts` auto-emit `audio/captions.srt`; export or regenerate `renders/captions.srt` anytime via `npm run audio:srt -- <timestamps.json> <captions.srt>` for clean YouTube CC upload (search indexing, accessibility, and auto-translate).
