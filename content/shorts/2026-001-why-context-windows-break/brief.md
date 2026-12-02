@@ -20,7 +20,7 @@
 3. Your AI Agent Doesn't Have Memory—It Has a Whiteboard
 
 ### Thumbnail Concepts (2 visual anchors + 2–4 words max)
-> Note: Shorts rely primarily on the Shorts feed frame / cover frame, while keeping a `1280×720` programmatic cover/card spec ready for channel shelf & X sharing. Palette strictly follows `brand/tokens.json` with bottom-right clear.
+> Note: Shorts use a vertical `1080×1920` (`9:16`) cover frame (keeping the bottom `360px` clear for Shorts shelf overlays) alongside `1600×900` X sharing cards. Palette strictly follows `brand/tokens.json`.
 
 - **Concept A — "Overloaded Whiteboard" (Light Canvas `#FFFDF5`)**:
   - Layout / Focal Prop: Crisp whiteboard (`#F3F1FE` surface, `#1E1B3A` border) filling up with `#6D5DF6` space blocks (`Rules`, `Files`, `Chat`) pushing older blocks off the edge while `#22D3EE` flashes `FULL`.

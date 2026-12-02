@@ -5,7 +5,7 @@ Maintain unmistakable, cohesive visual identity across every thumbnail, Remotion
 
 ## Owns
 - `brand/` (`tokens.json`, `brand-bible.md`, `pixel-character-guide.md`, `assets/`)
-- Thumbnail composition specs (`1280×720`) and X visual card specs (`1600×900`)
+- Thumbnail composition specs (`1280×720` for Long-form; `1080×1920` `9:16` for Shorts) and X visual card specs (`1600×900`)
 
 ## Inputs
 - `brief.md` (thumbnail concept pairing at Gate 1)

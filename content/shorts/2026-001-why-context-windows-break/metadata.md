@@ -15,7 +15,7 @@
 - **A/B Test Variant C**: `Context Windows Explained (The Whiteboard Model)`
 
 ### Thumbnail Spec
-- **Selected Concept**: Concept B — Dark Blueprint Canvas (`#1E1B3A`)
+- **Selected Concept**: Concept B — Dark Blueprint Canvas (`#1E1B3A`, `1080×1920` vertical `9:16` Shorts cover)
 - **Headline Copy (`<= 4 words`)**: `CONTEXT ≠ MEMORY`
 - **Rendered File Path (gitignored)**: `renders/thumbnail.png`
 - **Rendered Short MP4 (gitignored)**: `renders/final.mp4`

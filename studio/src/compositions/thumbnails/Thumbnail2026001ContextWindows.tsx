@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { z } from "zod";
-import { grid, palette } from "../../tokens.ts";
+import { formats, grid, palette } from "../../tokens.ts";
 import { FONTS } from "../../fonts.ts";
 import { BrandCanvas } from "../../components/BrandCanvas.tsx";
 import { BrandWordmark } from "../../components/BrandWordmark.tsx";
@@ -30,128 +30,135 @@ export const Thumbnail2026001ContextWindows: React.FC<Thumbnail2026001Props> = (
   showSafeZone,
 }) => {
   return (
-    <BrandCanvas theme="dark" showDotGrid showPixelCorners cornerSize={18}>
+    <BrandCanvas theme="dark" showDotGrid showPixelCorners cornerSize={24}>
       <AbsoluteFill
         style={{
-          padding: "52px 64px 52px 114px",
+          paddingTop: formats.shortThumbnail.safeZonePx.top,
+          paddingBottom: formats.shortThumbnail.safeZonePx.bottom,
+          paddingLeft: 80,
+          paddingRight: 80,
           display: "flex",
-          flexDirection: "row",
+          flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 32,
         }}
       >
-        {/* Anchor 1 & 2: Bold 3-word Headline + Mini Overloaded Whiteboard Prop */}
-        <div
-          style={{
-            flex: 1,
-            height: "100%",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <BrandWordmark theme="dark" size="sm" showName={false} />
-            <span
-              style={{
-                fontFamily: FONTS.mono,
-                fontSize: 22,
-                fontWeight: 700,
-                color: palette.sparkCyan,
-                backgroundColor: palette.slateCodeWindow,
-                border: `2px solid ${palette.electricIndigo}`,
-                padding: "6px 18px",
-                borderRadius: grid.borderRadius.pill,
-              }}
-            >
-              {eyebrow}
-            </span>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <span
-              style={{
-                fontFamily: FONTS.pixelDisplay,
-                fontSize: 82,
-                lineHeight: 1.05,
-                color: palette.creamCanvas,
-                letterSpacing: "-0.02em",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 18,
-              }}
-            >
-              <span>{headlineTop}</span>
-              <PixelNotEqual size={66} color={palette.sparkCyan} />
-            </span>
-            <div>
-              <span
-                style={{
-                  display: "inline-block",
-                  fontFamily: FONTS.pixelDisplay,
-                  fontSize: 86,
-                  lineHeight: 1.05,
-                  backgroundColor: palette.electricIndigo,
-                  color: palette.creamCanvas,
-                  padding: "6px 24px",
-                  borderRadius: 12,
-                  borderBottom: `8px solid ${palette.sparkCyan}`,
-                }}
-              >
-                {accentWord}
-              </span>
-            </div>
-          </div>
-
-          {/* Mini Overloaded Whiteboard Prop */}
-          <div
-            style={{
-              backgroundColor: palette.slateCodeWindow,
-              border: `3px solid ${palette.electricIndigo}`,
-              borderRadius: grid.borderRadius.card,
-              padding: "14px 20px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 16,
-            }}
-          >
-            <MiniOverloadedWhiteboard width={340} height={116} />
-            <div
-              style={{
-                backgroundColor: palette.primaryInk,
-                border: `3px solid ${palette.sparkCyan}`,
-                borderRadius: grid.borderRadius.card,
-                padding: "12px 16px",
-                fontFamily: FONTS.mono,
-                fontSize: 26,
-                fontWeight: 700,
-                color: palette.sparkCyan,
-                textAlign: "center",
-                lineHeight: 1.15,
-                whiteSpace: "pre-line",
-              }}
-            >
-              {boardBadge}
-            </div>
-          </div>
-        </div>
-
-        {/* Anchor 3: Pixel Chus aha-idea pose lifted clear of bottom-right YT duration badge */}
+        {/* Top Row: Brand Mark + Series Eyebrow */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            paddingBottom: 72,
+            gap: 20,
           }}
         >
-          <PixelChus pose="aha-idea" size={340} framed />
+          <BrandWordmark theme="dark" size="sm" showName={false} />
+          <span
+            style={{
+              fontFamily: FONTS.mono,
+              fontSize: 26,
+              fontWeight: 700,
+              color: palette.sparkCyan,
+              backgroundColor: palette.slateCodeWindow,
+              border: `2px solid ${palette.electricIndigo}`,
+              padding: "8px 22px",
+              borderRadius: grid.borderRadius.pill,
+            }}
+          >
+            {eyebrow}
+          </span>
+        </div>
+
+        {/* Anchor 1: Massive 3-Word Headline */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 14,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: FONTS.pixelDisplay,
+              fontSize: 112,
+              lineHeight: 1.05,
+              color: palette.creamCanvas,
+              letterSpacing: "-0.02em",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 24,
+            }}
+          >
+            <span>{headlineTop}</span>
+            <PixelNotEqual size={88} color={palette.sparkCyan} />
+          </span>
+          <span
+            style={{
+              display: "inline-block",
+              fontFamily: FONTS.pixelDisplay,
+              fontSize: 118,
+              lineHeight: 1.05,
+              backgroundColor: palette.electricIndigo,
+              color: palette.creamCanvas,
+              padding: "10px 34px",
+              borderRadius: grid.borderRadius.card,
+              borderBottom: `10px solid ${palette.sparkCyan}`,
+            }}
+          >
+            {accentWord}
+          </span>
+        </div>
+
+        {/* Anchor 2: Focal Overloaded Whiteboard Card */}
+        <div
+          style={{
+            width: "100%",
+            maxWidth: 860,
+            backgroundColor: palette.slateCodeWindow,
+            border: `4px solid ${palette.electricIndigo}`,
+            borderRadius: grid.borderRadius.codeWindow,
+            padding: "24px 28px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 24,
+          }}
+        >
+          <MiniOverloadedWhiteboard width={490} height={168} />
+          <div
+            style={{
+              backgroundColor: palette.primaryInk,
+              border: `4px solid ${palette.sparkCyan}`,
+              borderRadius: grid.borderRadius.card,
+              padding: "18px 24px",
+              fontFamily: FONTS.mono,
+              fontSize: 34,
+              fontWeight: 700,
+              color: palette.sparkCyan,
+              textAlign: "center",
+              lineHeight: 1.15,
+              whiteSpace: "pre-line",
+              flexShrink: 0,
+            }}
+          >
+            {boardBadge}
+          </div>
+        </div>
+
+        {/* Anchor 3: Pixel Chus aha-idea pose clear of bottom 360px Shorts shelf overlay */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <PixelChus pose="aha-idea" size={400} framed />
         </div>
       </AbsoluteFill>
 
-      <SafeZoneOverlay format="thumbnail" visible={showSafeZone} />
+      <SafeZoneOverlay format="shortThumbnail" visible={showSafeZone} />
     </BrandCanvas>
   );
 };

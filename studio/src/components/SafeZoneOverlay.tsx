@@ -4,7 +4,7 @@ import { formats, palette } from "../tokens.ts";
 import { FONTS } from "../fonts.ts";
 
 export interface SafeZoneOverlayProps {
-  format: "short" | "longForm" | "thumbnail";
+  format: "short" | "longForm" | "thumbnail" | "shortThumbnail";
   visible?: boolean;
 }
 

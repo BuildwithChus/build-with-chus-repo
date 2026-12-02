@@ -168,8 +168,8 @@ export const RemotionRoot: React.FC = () => {
         <Still
           id="Thumbnail2026001ContextWindows"
           component={Thumbnail2026001ContextWindows}
-          width={formats.thumbnail.width}
-          height={formats.thumbnail.height}
+          width={formats.shortThumbnail.width}
+          height={formats.shortThumbnail.height}
           schema={thumbnail2026001Schema}
           defaultProps={{
             eyebrow: "AI CODING AGENTS",
