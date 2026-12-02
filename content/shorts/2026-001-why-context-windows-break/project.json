@@ -5,7 +5,7 @@
   "series": "ai-agents-under-the-hood",
   "stage": "published",
   "voiceMode": "ai-cloned",
-  "targetDurationSec": 42,
+  "targetDurationSec": 38,
   "gates": {
     "gate1_brief": {
       "approved": true,
@@ -20,7 +20,7 @@
     "gate3_publish": {
       "approved": true,
       "approvedAt": "2026-12-02T15:54:55+01:00",
-      "notes": "Gate 3 approved by Chus (final.mp4 42.0s / -15.1 LUFS, fixed thumbnail.png, balanced x-card.png, 2-post X thread in metadata.md)."
+      "notes": "Gate 3 approved by Chus; updated to Chris ElevenLabs voice + B2/C1 'focused' phrasing (final.mp4 37.5s / -16.3 LUFS, fixed thumbnail.png, x-card.png, 2-post X thread in metadata.md)."
     }
   },
   "demoPath": null,

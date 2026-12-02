@@ -10,7 +10,7 @@
       "startSec": 0,
       "durationSec": 9,
       "layout": "title-card",
-      "narration": "Ever notice your AI starts sharp, then halfway through breaks your own app? It isn't forgetting. Its whiteboard is just full.",
+      "narration": "Ever notice your AI starts focused, then halfway through breaks your own app? It isn't forgetting. Its whiteboard is just full.",
       "visualElements": [
         "Dark Blueprint card (#1E1B3A) matching Thumbnail Concept B",
         "Headline: CONTEXT != MEMORY with PixelAppWindow (tilts/cracks on breaks)",
@@ -18,7 +18,7 @@
       ],
       "chusePose": "avatar",
       "audioCue": "ding",
-      "captionHighlightWords": ["sharp", "breaks", "forgetting", "whiteboard", "full"]
+      "captionHighlightWords": ["focused", "breaks", "forgetting", "whiteboard", "full"]
     },
     {
       "sceneId": "scene-02-whiteboard-model",
@@ -73,15 +73,15 @@
       "startSec": 32,
       "durationSec": 10,
       "layout": "pixel-chus-callout",
-      "narration": "Start a fresh chat for each new task, and bring only a short summary. Keep the whiteboard clean, and your AI stays sharp.",
+      "narration": "Start a fresh chat for each new task, and bring only a short summary. Keep the whiteboard clean, and your AI stays focused.",
       "visualElements": [
         "Cyan wiper sweeps cluttered Whiteboard clean (FRESH CHAT)",
         "Single Short Summary block drops in leaving ~85% open calm space",
-        "PixelChus aha-idea pose + takeaway pill: Clean Whiteboard = Sharp AI"
+        "PixelChus aha-idea pose + takeaway pill: Clean Whiteboard = Focused AI"
       ],
       "chusePose": "aha-idea",
       "audioCue": "whoosh",
-      "captionHighlightWords": ["fresh", "chat", "task", "summary", "whiteboard", "clean", "sharp"]
+      "captionHighlightWords": ["fresh", "chat", "task", "summary", "whiteboard", "clean", "focused"]
     }
   ]
 }

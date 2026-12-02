@@ -65,7 +65,7 @@ export const RemotionRoot: React.FC = () => {
         <Composition
           id="Short2026001ContextWindows"
           component={Short2026001ContextWindows}
-          durationInFrames={1261}
+          durationInFrames={1126}
           fps={formats.short.fps}
           width={formats.short.width}
           height={formats.short.height}
@@ -81,7 +81,7 @@ export const RemotionRoot: React.FC = () => {
                   durationInFrames: calculateTimedDuration({
                     durationSec: data.durationSec,
                     words: data.words,
-                    fallbackFrames: 1261,
+                    fallbackFrames: 1126,
                     fps: formats.short.fps,
                     padSec: 0.65,
                   }),
@@ -102,7 +102,7 @@ export const RemotionRoot: React.FC = () => {
               durationInFrames: calculateTimedDuration({
                 durationSec: props.durationSec,
                 words: props.words,
-                fallbackFrames: 1261,
+                fallbackFrames: 1126,
                 fps: formats.short.fps,
                 padSec: 0.65,
               }),
@@ -224,7 +224,7 @@ export const RemotionRoot: React.FC = () => {
               },
             ],
             takeaway:
-              "Keep the whiteboard clean, and your AI stays sharp.",
+              "Keep the whiteboard clean, and your AI stays focused.",
           }}
         />
       </Folder>

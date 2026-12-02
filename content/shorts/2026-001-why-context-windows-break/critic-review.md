@@ -10,7 +10,7 @@
 
 | Axis | Score (1–5) | Summary |
 | :--- | :---: | :--- |
-| **Anti-Hype Integrity** | `5/5` | Grounded pain-first hook (*"Ever notice your AI starts sharp, then halfway through breaks your own app?"*), zero banned hype phrases, honest title (`Your AI Agent Doesn't Have Memory—It Has a Whiteboard`). |
+| **Anti-Hype Integrity** | `5/5` | Grounded pain-first hook (*"Ever notice your AI starts focused, then halfway through breaks your own app?"*), zero banned hype phrases, honest title (`Your AI Agent Doesn't Have Memory—It Has a Whiteboard`). |
 | **Non-Dev Clarity (PM / Designer / Founder)** | `5/5` | Every concept maps cleanly to one everyday mental model (`whiteboard` = `context window`). Zero filenames (`AGENTS.md`, `app.tsx`), zero `tokens` / `128k` math, zero nested sublabels, and zero tacked-on buzzwords at the end. |
 | **Technical Accuracy** | `5/5` | Accurately models finite context capacity, attention dilution (`Rules` buried under noise), FIFO context truncation (`older messages fall off the edge`), and proactive context engineering (*fresh chat per task* + selective *short summary* rather than waiting for context rot). |
 
