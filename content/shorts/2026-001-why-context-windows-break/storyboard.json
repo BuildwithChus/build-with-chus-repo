@@ -1,0 +1,87 @@
+{
+  "projectId": "2026-001-why-context-windows-break",
+  "format": "short",
+  "fps": 30,
+  "theme": "light",
+  "scenes": [
+    {
+      "sceneId": "scene-01-hook",
+      "beatRef": "Beat 1 — Hook",
+      "startSec": 0,
+      "durationSec": 9,
+      "layout": "title-card",
+      "narration": "Ever notice your AI starts sharp, then halfway through breaks your own app? It isn't forgetting. Its whiteboard is just full.",
+      "visualElements": [
+        "Dark Blueprint card (#1E1B3A) matching Thumbnail Concept B",
+        "Headline: CONTEXT != MEMORY with PixelAppWindow (tilts/cracks on breaks)",
+        "PixelChus avatar + compact mini capacity bar filling to FULL"
+      ],
+      "chusePose": "avatar",
+      "audioCue": "ding",
+      "captionHighlightWords": ["sharp", "breaks", "forgetting", "whiteboard", "full"]
+    },
+    {
+      "sceneId": "scene-02-whiteboard-model",
+      "beatRef": "Beat 2 — The Mental Model",
+      "startSec": 9,
+      "durationSec": 9,
+      "layout": "diagram",
+      "narration": "AI doesn't have permanent memory. Everything it sees right now fits on one whiteboard with limited space. That's its context window.",
+      "visualElements": [
+        "Large MEMORY vault pixel icon stamped with indigo X on #FFFDF5 canvas",
+        "Genuinely empty persistent Whiteboard frame (CONTEXT WINDOW) with dashed slot outlines",
+        "Animated corner caliper brackets clamping walls on limited space"
+      ],
+      "chusePose": "none",
+      "audioCue": "whoosh",
+      "captionHighlightWords": ["permanent", "memory", "whiteboard", "limited", "context", "window"]
+    },
+    {
+      "sceneId": "scene-03-filling-whiteboard",
+      "beatRef": "Beat 3 — What Fills the Board",
+      "startSec": 18,
+      "durationSec": 6,
+      "layout": "diagram",
+      "narration": "Your rules, your files, and every message in the chat all take up space there.",
+      "visualElements": [
+        "Same persistent Whiteboard frame with smooth capacity bar",
+        "3 proportional pixel-icon blocks stacking cleanly: Rules, Files, Chat"
+      ],
+      "chusePose": "none",
+      "audioCue": "switch",
+      "captionHighlightWords": ["rules", "files", "message", "chat", "space"]
+    },
+    {
+      "sceneId": "scene-04-crowding-falloff",
+      "beatRef": "Beat 4 — The Breakpoint",
+      "startSec": 24,
+      "durationSec": 8,
+      "layout": "diagram",
+      "narration": "Once it gets crowded, your rules get buried and older messages fall off the edge. That's when it breaks what already worked.",
+      "visualElements": [
+        "Same Whiteboard packed 100% edge-to-edge with FULL spark cyan badge",
+        "Rules block visually dims while older Chat block tumbles off the rim",
+        "Downward pixel connector + PixelAppWindow tilting and cracking on breaks"
+      ],
+      "chusePose": "none",
+      "audioCue": "whip",
+      "captionHighlightWords": ["crowded", "buried", "older", "edge", "breaks"]
+    },
+    {
+      "sceneId": "scene-05-clean-whiteboard",
+      "beatRef": "Beat 5 — The Fix & Takeaway",
+      "startSec": 32,
+      "durationSec": 10,
+      "layout": "pixel-chus-callout",
+      "narration": "Start a fresh chat for each new task, and bring only a short summary. Keep the whiteboard clean, and your AI stays sharp.",
+      "visualElements": [
+        "Cyan wiper sweeps cluttered Whiteboard clean (FRESH CHAT)",
+        "Single Short Summary block drops in leaving ~85% open calm space",
+        "PixelChus aha-idea pose + takeaway pill: Clean Whiteboard = Sharp AI"
+      ],
+      "chusePose": "aha-idea",
+      "audioCue": "whoosh",
+      "captionHighlightWords": ["fresh", "chat", "task", "summary", "whiteboard", "clean", "sharp"]
+    }
+  ]
+}

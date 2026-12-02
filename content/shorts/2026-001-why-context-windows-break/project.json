@@ -1,0 +1,32 @@
+{
+  "id": "2026-001-why-context-windows-break",
+  "slug": "why-context-windows-break",
+  "format": "short",
+  "series": "ai-agents-under-the-hood",
+  "stage": "published",
+  "voiceMode": "ai-cloned",
+  "targetDurationSec": 42,
+  "gates": {
+    "gate1_brief": {
+      "approved": true,
+      "approvedAt": "2026-12-01T15:27:05+01:00",
+      "notes": "Selected Title 3 ('Your AI Agent Doesn't Have Memory—It Has a Whiteboard') and Thumbnail Concept B (Dark Blueprint Canvas, 'CONTEXT ≠ MEMORY'); revised for non-coder Whiteboard clarity."
+    },
+    "gate2_script": {
+      "approved": true,
+      "approvedAt": "2026-12-02T14:30:02+01:00",
+      "notes": "Rewritten 5-beat Whiteboard script (~38s, 106 words, pain-first hook, zero filenames/jargon) per Chus direction; Critic PASS (5/5 across all axes)."
+    },
+    "gate3_publish": {
+      "approved": true,
+      "approvedAt": "2026-12-02T15:54:55+01:00",
+      "notes": "Gate 3 approved by Chus (final.mp4 42.0s / -15.1 LUFS, fixed thumbnail.png, balanced x-card.png, 2-post X thread in metadata.md)."
+    }
+  },
+  "demoPath": null,
+  "remotionCompositionId": "Short2026001ContextWindows",
+  "relatedContent": {
+    "parentLongFormId": "2026-003-how-ai-agents-edit-code",
+    "childShortIds": []
+  }
+}
