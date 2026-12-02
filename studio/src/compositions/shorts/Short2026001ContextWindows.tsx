@@ -16,7 +16,7 @@ import {
   PixelNotEqual,
   WhiteboardBlock,
   WhiteboardFrame,
-} from "../../components/TinyCityArt.tsx";
+} from "../../components/WhiteboardArt.tsx";
 import {
   secToFrame,
   splitEmDashWords,

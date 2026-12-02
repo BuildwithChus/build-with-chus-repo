@@ -10,7 +10,7 @@ import { SafeZoneOverlay } from "../../components/SafeZoneOverlay.tsx";
 import {
   MiniOverloadedWhiteboard,
   PixelNotEqual,
-} from "../../components/TinyCityArt.tsx";
+} from "../../components/WhiteboardArt.tsx";
 
 export const thumbnail2026001Schema = z.object({
   eyebrow: z.string(),
