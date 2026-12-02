@@ -314,6 +314,8 @@ export interface PixelAppWindowProps {
   height?: number;
   brokenProgress?: number;
   theme?: "dark" | "light";
+  title?: string;
+  showBrokenStamp?: boolean;
 }
 
 export const PixelAppWindow: React.FC<PixelAppWindowProps> = ({
@@ -321,7 +323,10 @@ export const PixelAppWindow: React.FC<PixelAppWindowProps> = ({
   height = 190,
   brokenProgress = 0,
   theme = "dark",
+  title = "YOUR APP",
+  showBrokenStamp = true,
 }) => {
+  const clipId = `pixel-app-clip-${React.useId().replace(/:/g, "")}`;
   const clamped = Math.max(0, Math.min(1, brokenProgress));
   const isBroken = clamped > 0.35;
   const crackOpacity = isBroken ? Math.min(1, (clamped - 0.35) / 0.4) : 0;
@@ -332,10 +337,11 @@ export const PixelAppWindow: React.FC<PixelAppWindowProps> = ({
       ? palette.electricIndigo
       : palette.primaryInk;
 
-  const heroRot = Number((7 * clamped).toFixed(2));
-  const heroDropY = Number((6 * clamped).toFixed(1));
-  const cardShiftX = Number((10 * clamped).toFixed(1));
-  const cardRot = Number((-4 * clamped).toFixed(2));
+  const heroRot = Number((4 * clamped).toFixed(2));
+  const heroDropY = Number((4 * clamped).toFixed(1));
+  const cardShiftX = Number((4 * clamped).toFixed(1));
+  const cardRot = Number((-3.5 * clamped).toFixed(2));
+  const contentOpacity = isBroken ? Number((1 - crackOpacity * 0.65).toFixed(2)) : 1;
 
   return (
     <svg
@@ -344,7 +350,19 @@ export const PixelAppWindow: React.FC<PixelAppWindowProps> = ({
       viewBox="0 0 460 190"
       fill="none"
       shapeRendering="crispEdges"
+      style={{
+        filter:
+          theme === "light"
+            ? `drop-shadow(0 8px 0 ${palette.primaryInk})`
+            : undefined,
+      }}
     >
+      <defs>
+        <clipPath id={clipId}>
+          <rect x="6" y="6" width="448" height="178" rx="10" />
+        </clipPath>
+      </defs>
+
       {/* Outer App Window Frame */}
       <rect
         x="4"
@@ -357,105 +375,163 @@ export const PixelAppWindow: React.FC<PixelAppWindowProps> = ({
         strokeWidth="4"
       />
 
-      {/* Title Bar */}
-      <rect x="6" y="6" width="448" height="34" fill={palette.primaryInk} />
-      <rect x="6" y="38" width="448" height="2" fill={outerBorder} />
+      <g clipPath={`url(#${clipId})`}>
+        {/* Title Bar */}
+        <rect x="6" y="6" width="448" height="40" fill={palette.primaryInk} />
+        <rect x="6" y="44" width="448" height="2" fill={outerBorder} />
 
-      {/* 3 crisp pixel window dots */}
-      <rect x="20" y="17" width="10" height="10" fill={palette.electricIndigo} />
-      <rect x="38" y="17" width="10" height="10" fill={palette.hoodieViolet} />
-      <rect x="56" y="17" width="10" height="10" fill={palette.softLavender} />
+        {/* 3 crisp pixel window dots */}
+        <rect x="20" y="21" width="10" height="10" fill={palette.electricIndigo} />
+        <rect x="36" y="21" width="10" height="10" fill={palette.hoodieViolet} />
+        <rect x="52" y="21" width="10" height="10" fill={palette.softLavender} />
 
-      {/* Right-side status indicator: healthy cyan dot -> pixel X when broken */}
-      {!isBroken ? (
-        <rect x="424" y="16" width="12" height="12" fill={palette.sparkCyan} />
-      ) : (
-        <g opacity={crackOpacity}>
-          <rect x="422" y="14" width="4" height="4" fill={palette.sparkCyan} />
-          <rect x="434" y="14" width="4" height="4" fill={palette.sparkCyan} />
-          <rect x="426" y="18" width="8" height="4" fill={palette.sparkCyan} />
-          <rect x="428" y="20" width="4" height="4" fill={palette.sparkCyan} />
-          <rect x="422" y="26" width="4" height="4" fill={palette.sparkCyan} />
-          <rect x="434" y="26" width="4" height="4" fill={palette.sparkCyan} />
+        {/* Window title */}
+        <text
+          x="74"
+          y="31"
+          fill={palette.creamCanvas}
+          fontFamily={FONTS.mono}
+          fontSize="16"
+          fontWeight="700"
+          letterSpacing="0.06em"
+          shapeRendering="geometricPrecision"
+        >
+          {title}
+        </text>
+
+        {/* Right-side status pill: OK -> ERROR */}
+        <rect
+          x="362"
+          y="14"
+          width="82"
+          height="24"
+          rx="12"
+          fill={isBroken ? palette.sparkCyan : palette.electricIndigo}
+          shapeRendering="geometricPrecision"
+        />
+        <text
+          x="403"
+          y="31"
+          textAnchor="middle"
+          fill={isBroken ? palette.primaryInk : palette.creamCanvas}
+          fontFamily={FONTS.mono}
+          fontSize={isBroken ? "13" : "14"}
+          fontWeight="700"
+          shapeRendering="geometricPrecision"
+        >
+          {isBroken ? "ERROR" : "OK"}
+        </text>
+
+        {/* Interior Viewport (dims smoothly when broken) */}
+        <g opacity={contentOpacity}>
+          {/* Left Sidebar Rail */}
+          <rect x="18" y="56" width="92" height="116" rx="6" fill={palette.primaryInk} />
+          <rect x="30" y="70" width="68" height="10" fill={palette.electricIndigo} />
+          <rect x="30" y="92" width="54" height="8" fill={palette.mutedInk} />
+          <rect x="30" y="110" width="60" height="8" fill={palette.mutedInk} />
+          <rect x="30" y="128" width="46" height="8" fill={palette.mutedInk} />
+
+          {/* Top-Right Hero Card */}
+          <g
+            transform={
+              clamped > 0.02
+                ? `translate(283 84) rotate(${heroRot}) translate(-283 -84) translate(0 ${heroDropY})`
+                : undefined
+            }
+          >
+            <rect
+              x="126"
+              y="56"
+              width="314"
+              height="56"
+              rx="6"
+              fill={palette.electricIndigo}
+              stroke={isBroken ? palette.sparkCyan : palette.primaryInk}
+              strokeWidth="3"
+            />
+            <rect x="144" y="71" width="124" height="10" fill={palette.creamCanvas} />
+            <rect x="144" y="89" width="84" height="8" fill={palette.softLavender} />
+            {/* Cream CTA pill (keeps sparkCyan reserved for broken alerts) */}
+            <rect x="352" y="72" width="70" height="24" rx="4" fill={palette.creamCanvas} />
+          </g>
+
+          {/* Bottom-Right 2-Card Row */}
+          <rect
+            x="126"
+            y="124"
+            width="148"
+            height="48"
+            rx="6"
+            fill={palette.hoodieViolet}
+            stroke={palette.primaryInk}
+            strokeWidth="3"
+          />
+          <rect x="140" y="138" width="78" height="8" fill={palette.creamCanvas} />
+          <rect x="140" y="152" width="52" height="6" fill={palette.lavenderSurface} />
+
+          <g
+            transform={
+              clamped > 0.02
+                ? `translate(365 148) rotate(${cardRot}) translate(-365 -148) translate(${cardShiftX} 0)`
+                : undefined
+            }
+          >
+            <rect
+              x="290"
+              y="124"
+              width="150"
+              height="48"
+              rx="6"
+              fill={palette.lavenderSurface}
+              stroke={isBroken ? palette.sparkCyan : palette.primaryInk}
+              strokeWidth="3"
+            />
+            <rect x="304" y="138" width="82" height="8" fill={palette.primaryInk} />
+            <rect x="304" y="152" width="58" height="6" fill={palette.mutedInk} />
+          </g>
         </g>
-      )}
 
-      {/* Left Sidebar Rail */}
-      <rect x="18" y="52" width="92" height="120" rx="6" fill={palette.primaryInk} />
-      <rect x="30" y="66" width="68" height="10" fill={palette.electricIndigo} />
-      <rect x="30" y="88" width="54" height="8" fill={palette.mutedInk} />
-      <rect x="30" y="106" width="60" height="8" fill={palette.mutedInk} />
-      <rect x="30" y="124" width="46" height="8" fill={palette.mutedInk} />
-
-      {/* Top-Right Hero Card (tilts and drops on brokenProgress) */}
-      <g
-        transform={
-          clamped > 0.02
-            ? `translate(282 82) rotate(${heroRot}) translate(-282 -82) translate(0 ${heroDropY})`
-            : undefined
-        }
-      >
-        <rect
-          x="126"
-          y="52"
-          width="314"
-          height="58"
-          rx="6"
-          fill={palette.electricIndigo}
-          stroke={isBroken ? palette.sparkCyan : palette.primaryInk}
-          strokeWidth="3"
-        />
-        <rect x="144" y="68" width="124" height="10" fill={palette.creamCanvas} />
-        <rect x="144" y="86" width="84" height="8" fill={palette.softLavender} />
-        {/* Cyan CTA pill */}
-        <rect x="352" y="68" width="70" height="24" rx="4" fill={palette.sparkCyan} />
+        {/* Centered Unmistakable Broken Stamp */}
+        {showBrokenStamp && isBroken && (
+          <g opacity={crackOpacity} shapeRendering="geometricPrecision">
+            <rect
+              x="138"
+              y="91"
+              width="184"
+              height="52"
+              rx="10"
+              fill={palette.electricIndigo}
+            />
+            <rect
+              x="138"
+              y="86"
+              width="184"
+              height="52"
+              rx="10"
+              fill={palette.primaryInk}
+              stroke={palette.sparkCyan}
+              strokeWidth="3.5"
+            />
+            <path
+              d="M158 104 L174 120 M174 104 L158 120"
+              stroke={palette.sparkCyan}
+              strokeWidth="4"
+              strokeLinecap="square"
+            />
+            <text
+              x="188"
+              y="119"
+              fill={palette.creamCanvas}
+              fontFamily={FONTS.mono}
+              fontSize="22"
+              fontWeight="700"
+              letterSpacing="0.06em"
+            >
+              BROKEN
+            </text>
+          </g>
+        )}
       </g>
-
-      {/* Bottom-Right 2-Card Row */}
-      <rect
-        x="126"
-        y="124"
-        width="148"
-        height="48"
-        rx="6"
-        fill={palette.hoodieViolet}
-        stroke={palette.primaryInk}
-        strokeWidth="3"
-      />
-      <rect x="140" y="138" width="78" height="8" fill={palette.creamCanvas} />
-      <rect x="140" y="152" width="52" height="6" fill={palette.lavenderSurface} />
-
-      <g
-        transform={
-          clamped > 0.02
-            ? `translate(364 148) rotate(${cardRot}) translate(-364 -148) translate(${cardShiftX} 0)`
-            : undefined
-        }
-      >
-        <rect
-          x="290"
-          y="124"
-          width="150"
-          height="48"
-          rx="6"
-          fill={palette.lavenderSurface}
-          stroke={isBroken ? palette.sparkCyan : palette.primaryInk}
-          strokeWidth="3"
-        />
-        <rect x="304" y="138" width="82" height="8" fill={palette.primaryInk} />
-        <rect x="304" y="152" width="58" height="6" fill={palette.mutedInk} />
-      </g>
-
-      {/* Stepped pixel crack cutting across UI pane */}
-      {isBroken && (
-        <path
-          d="M254 44 L276 74 L260 92 L292 122 L274 144 L302 174"
-          stroke={palette.sparkCyan}
-          strokeWidth="5"
-          opacity={crackOpacity}
-          fill="none"
-        />
-      )}
     </svg>
   );
 };

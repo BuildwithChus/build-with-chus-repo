@@ -603,8 +603,9 @@ const Scene4CrowdingFalloff: React.FC<{
   crowdedFrame: number;
   buriedFrame: number;
   fallFrame: number;
+  thatsFrame: number;
   breakFrame: number;
-}> = ({ crowdedFrame, buriedFrame, fallFrame, breakFrame }) => {
+}> = ({ crowdedFrame, buriedFrame, fallFrame, thatsFrame, breakFrame }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -634,10 +635,23 @@ const Scene4CrowdingFalloff: React.FC<{
     config: { damping: 18, stiffness: 130, mass: 0.9 },
   });
 
+  const consequenceEnter = spring({
+    frame: Math.max(0, frame - thatsFrame),
+    fps,
+    config: motion.springs.snappy,
+  });
+
   const breakPop = spring({
     frame: Math.max(0, frame - breakFrame),
     fps,
     config: motion.springs.pop,
+  });
+
+  const showConsequence = frame >= thatsFrame - 1;
+  const connectorColor =
+    breakPop > 0.35 ? palette.sparkCyan : palette.electricIndigo;
+  const stemHeight = interpolate(consequenceEnter, [0, 0.75], [0, 46], {
+    extrapolateRight: "clamp",
   });
 
   const fallX = interpolate(fallProgress, [0, 1], [0, 560]);
@@ -657,7 +671,7 @@ const Scene4CrowdingFalloff: React.FC<{
           paddingRight: 100,
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
+          justifyContent: "flex-start",
           alignItems: "center",
         }}
       >
@@ -734,37 +748,47 @@ const Scene4CrowdingFalloff: React.FC<{
           </WhiteboardFrame>
         </div>
 
-        {/* Visual consequence below: connector + PixelAppWindow tilting & cracking on "breaks" */}
-        <div
-          style={{
-            ...CONTENT_COLUMN_STYLE,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 10,
-            paddingBottom: 10,
-          }}
-        >
-          <svg width={24} height={26} viewBox="0 0 24 26" shapeRendering="crispEdges">
-            <rect
-              x="10"
-              y="0"
-              width="4"
-              height="16"
-              fill={percent >= 98 ? palette.sparkCyan : palette.electricIndigo}
-            />
-            <polygon
-              points="4,14 12,26 20,14"
-              fill={percent >= 98 ? palette.sparkCyan : palette.electricIndigo}
-            />
-          </svg>
-          <PixelAppWindow
-            width={460}
-            height={180}
-            brokenProgress={breakPop}
-            theme="light"
-          />
-        </div>
+        {/* Visual consequence below: hidden during crowding/fall-off, then tethered on "That's when it breaks what already worked." */}
+        {showConsequence && (
+          <div
+            style={{
+              ...CONTENT_COLUMN_STYLE,
+              marginTop: 26,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 14,
+              opacity: interpolate(consequenceEnter, [0, 0.4], [0, 1], {
+                extrapolateRight: "clamp",
+              }),
+            }}
+          >
+            <svg width={32} height={64} viewBox="0 0 32 64" shapeRendering="crispEdges">
+              <rect x="14" y="0" width="4" height={stemHeight} fill={connectorColor} />
+              <polygon
+                points="6,44 16,64 26,44"
+                fill={connectorColor}
+                opacity={interpolate(consequenceEnter, [0.35, 0.8], [0, 1], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                })}
+              />
+            </svg>
+            <div
+              style={{
+                transform: `translateY(${interpolate(consequenceEnter, [0, 1], [-12, 0])}px) scale(${interpolate(consequenceEnter, [0, 1], [0.95, 1])})`,
+              }}
+            >
+              <PixelAppWindow
+                width={540}
+                height={222}
+                brokenProgress={breakPop}
+                theme="light"
+                title="YOUR APP"
+              />
+            </div>
+          </div>
+        )}
       </AbsoluteFill>
     </BrandCanvas>
   );
@@ -828,7 +852,7 @@ const Scene5CleanWhiteboard: React.FC<{
           paddingRight: 100,
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
+          justifyContent: "flex-start",
           alignItems: "center",
         }}
       >
@@ -882,19 +906,13 @@ const Scene5CleanWhiteboard: React.FC<{
         <div
           style={{
             ...CONTENT_COLUMN_STYLE,
+            marginTop: 150,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 24,
+            gap: 28,
           }}
         >
-          <PixelChus
-            pose="aha-idea"
-            size={220}
-            framed
-            enterFrame={Math.max(12, summaryFrame)}
-          />
-
           <div
             style={{
               backgroundColor: palette.primaryInk,
@@ -905,6 +923,7 @@ const Scene5CleanWhiteboard: React.FC<{
               fontFamily: FONTS.sans,
               fontSize: 32,
               fontWeight: 700,
+              lineHeight: 1.25,
               opacity: interpolate(pillEnter, [0, 0.45], [0, 1], {
                 extrapolateRight: "clamp",
               }),
@@ -914,6 +933,13 @@ const Scene5CleanWhiteboard: React.FC<{
           >
             Clean Whiteboard = Sharp AI
           </div>
+
+          <PixelChus
+            pose="aha-idea"
+            size={220}
+            framed
+            enterFrame={Math.max(12, summaryFrame)}
+          />
         </div>
       </AbsoluteFill>
     </BrandCanvas>
@@ -964,6 +990,16 @@ export const Short2026001ContextWindows: React.FC<Short2026001Props> = ({
   const buriedFrame = Math.max(crowdedFrame + 15, secToFrame(findWordStartSec(activeWords, "buried", s4Sec, s4Sec + 2.3) - s4Sec, fps));
   const fallFrame = Math.max(buriedFrame + 15, secToFrame(findWordStartSec(activeWords, "fall", s4Sec, s4Sec + 4.3) - s4Sec, fps));
   const breakFrame = Math.max(fallFrame + 18, secToFrame(findWordStartSec(activeWords, "breaks", s4Sec, s4Sec + 6.7) - s4Sec, fps));
+  const thatsFrame = Math.max(
+    fallFrame + 24,
+    Math.min(
+      breakFrame - 16,
+      secToFrame(
+        findWordStartSec(activeWords, "thats", s4Sec + 4.5, s4Sec + 5.85) - s4Sec,
+        fps,
+      ),
+    ),
+  );
 
   // Scene 5 sub-cues (Option A: fresh -> summary -> clean)
   const freshFrame = Math.max(12, secToFrame(findWordStartSec(activeWords, "fresh", s5Sec, s5Sec + 0.7) - s5Sec, fps));
@@ -1033,6 +1069,7 @@ export const Short2026001ContextWindows: React.FC<Short2026001Props> = ({
             crowdedFrame={crowdedFrame}
             buriedFrame={buriedFrame}
             fallFrame={fallFrame}
+            thatsFrame={thatsFrame}
             breakFrame={breakFrame}
           />
         </TransitionSeries.Sequence>
