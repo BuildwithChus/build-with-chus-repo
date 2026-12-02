@@ -9,7 +9,7 @@ Keep the entire **Build with Chus** production pipeline moving smoothly from ide
 
 ## Inputs
 - Direct prompts or raw ideas from **Chus**
-- Handoff outputs from any of the 7 specialist agents
+- Handoff outputs from any of the 8 specialist agents
 
 ## Outputs
 - Scaffolded project folders (via `.agents/skills/new-video-project/SKILL.md`)

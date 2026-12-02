@@ -69,7 +69,7 @@ idea → brief_draft → [GATE 1: Chus approves Brief, Title & Thumbnail]
 
 - **Rules**: [`.agents/rules/00-studio-workflow.md`](.agents/rules/00-studio-workflow.md) · [`.agents/rules/01-brand-and-voice.md`](.agents/rules/01-brand-and-voice.md) · [`.agents/rules/02-public-repo-safety.md`](.agents/rules/02-public-repo-safety.md)
 - **Roles Index**: [`.agents/roles/README.md`](.agents/roles/README.md)
-- **Skills**: [`.agents/skills/`](.agents/skills/) (`new-video-project`, `pitch-and-brief`, `script-and-storyboard`, `anti-hype-audit`, `design-thumbnail-and-assets`, `build-remotion-scene`, `publish-package`, `repo-hygiene-audit`)
+- **Skills**: [`.agents/skills/`](.agents/skills/) (`new-video-project`, `pitch-and-brief`, `script-and-storyboard`, `anti-hype-audit`, `design-thumbnail-and-assets`, `generate-voice-and-timestamps`, `build-demo-project`, `build-remotion-scene`, `remotion-best-practices`, `text-to-speech`, `sound-effects`, `music`, `voice-isolator`, `publish-package`, `repo-hygiene-audit`)
 - **Brand**: [`brand/brand-bible.md`](brand/brand-bible.md) · [`brand/tokens.json`](brand/tokens.json) · [`brand/voice-and-anti-hype.md`](brand/voice-and-anti-hype.md) · [`brand/pixel-character-guide.md`](brand/pixel-character-guide.md)
 - **Templates**: [`content/templates/`](content/templates/)
 

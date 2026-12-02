@@ -17,6 +17,7 @@ node_modules/
 studio/out/
 studio/dist/
 studio/.cache/
+studio/public/local-audio/
 demos/**/dist/
 demos/**/build/
 demos/**/.next/

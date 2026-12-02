@@ -31,7 +31,7 @@ Welcome to the open studio behind [**Build with Chus**](https://www.youtube.com/
 .
 ├── AGENTS.md              # Canonical studio operating manual
 ├── CLAUDE.md / GEMINI.md  # Thin IDE adapters (multi-IDE compatible)
-├── .agents/               # Rules, 9 specialist role specs, 8 workflow skills
+├── .agents/               # Rules, 9 specialist role specs, 15 skills
 ├── .github/               # CI workflow, viewer issue forms & PR template
 ├── brand/                 # Visual tokens (tokens.json), Brand Bible, logos, voice & character guides
 ├── content/               # Content backlog, series pillars, templates, shorts/ & long-form/

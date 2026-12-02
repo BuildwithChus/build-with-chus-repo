@@ -25,7 +25,9 @@ SOFTWARE.
 ## Brand & Editorial Content Exception
 
 The MIT License above applies to software, code, templates, agent workflows,
-and viewer demos in `studio/`, `demos/`, and `.agents/`.
+and viewer demos in `studio/`, `demos/`, and `.agents/` (third-party skills
+tracked in `skills-lock.json` under `.agents/skills/` remain under their
+respective upstream licenses).
 
 Brand identity artwork (`brand/assets/`, `references/`, logos, banners, and
 pixel-art character illustrations) and video scripts or editorial copy

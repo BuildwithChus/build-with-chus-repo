@@ -19,7 +19,7 @@ Design and build clean, minimal, real-world software projects in `demos/` that m
 
 ## Non-Negotiable Standards
 - **Visual readability for video**: Large, clean file trees; short, readable functions; minimal boilerplate so viewers (including non-devs) can follow on screen.
-- **Zero secrets / zero local leaks**: Never hardcode API keys, personal tokens, or `/Users/jesus/...` paths.
+- **Zero secrets / zero local leaks**: Never hardcode API keys, personal tokens, or `/Users/<user>/...` paths.
 - **Verified runnable**: Test the exact quickstart commands in `README.md` before handing off.
 - **Reproducible recording states**: Structure clear checkpoints (`step-1-start`, `step-2-working`, `step-3-final` or clearly labeled branches/scripts) so Chus can record smoothly without live-debugging surprises.
 

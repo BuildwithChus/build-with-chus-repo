@@ -11,7 +11,7 @@ This is a **public "Build in Public" monorepo**. Treat every tracked file as vis
 ## 2. Demo Code Standards (`demos/`)
 
 - Every demo in `demos/YYYY-NNN-<slug>/` must be self-contained, runnable from its own `README.md`, and safe for viewers to clone.
-- Never hardcode secrets or personal machine paths (`/Users/jesus/...`) inside `demos/` or `studio/` source code.
+- Never hardcode secrets or personal machine paths (`/Users/<user>/...`) inside `demos/` or `studio/` source code.
 - Prefer minimal dependencies and clear commit/branch checkpoints for live recording.
 
 ## 3. Git & Binary Discipline

@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "skills": {
+    "music": {
+      "source": "elevenlabs/skills",
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "sourceType": "github",
+      "skillPath": "music/SKILL.md",
+      "computedHash": "526c5156d1c711c459c6ad8688a8bee245a6605545a59c0c46decc948337a701"
+    },
+    "remotion-best-practices": {
+      "source": "remotion-dev/skills",
+      "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
+      "sourceType": "github",
+      "skillPath": "skills/remotion-best-practices/SKILL.md",
+      "computedHash": "a3fa3a2e4dec900c3d77face87276c75888da901cf65f4c3ce5581ce7880f521"
+    },
+    "sound-effects": {
+      "source": "elevenlabs/skills",
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "sourceType": "github",
+      "skillPath": "sound-effects/SKILL.md",
+      "computedHash": "5c0a1d653194633986f9887c599f3f98c595bce0fcb0e16dc5d90935ec65a6df"
+    },
+    "text-to-speech": {
+      "source": "elevenlabs/skills",
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "sourceType": "github",
+      "skillPath": "text-to-speech/SKILL.md",
+      "computedHash": "fec523d1f12af3c06c94783129f2d556fafc9309ee3f13578170f7ef33c5f97e"
+    },
+    "voice-isolator": {
+      "source": "elevenlabs/skills",
+      "commit": "6be8ff288ff1cf1b89e7095f3d6b8a097b562df7",
+      "sourceType": "github",
+      "skillPath": "voice-isolator/SKILL.md",
+      "computedHash": "8bc07ba491ce751835f29027fb879f54e518851bcb60fd29d1e0c39cc3a2547d"
+    }
+  }
+}
