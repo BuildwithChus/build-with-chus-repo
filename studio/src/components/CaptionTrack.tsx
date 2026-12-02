@@ -6,6 +6,7 @@ import {
   frameToSec,
   getActiveWordIndex,
   groupWordsIntoLines,
+  splitEmDashWords,
   type WordTimestamp,
 } from "../lib/timestamps.ts";
 
@@ -29,17 +30,25 @@ export const CaptionTrack: React.FC<CaptionTrackProps> = ({
 
   if (words.length === 0) return null;
 
+  const splitWords = splitEmDashWords(words);
   const timeSec = frameToSec(frame, fps);
-  const activeIdx = getActiveWordIndex(words, timeSec);
-  const chunks = groupWordsIntoLines(words, maxCharsPerLine);
+  const activeIdx = getActiveWordIndex(splitWords, timeSec);
+  const chunks = groupWordsIntoLines(splitWords, maxCharsPerLine);
 
   const activeChunk =
     chunks.find(
-      (chunk) => timeSec >= chunk.startSec && timeSec <= chunk.endSec + 0.35,
+      (chunk) => timeSec >= chunk.startSec && timeSec <= chunk.endSec,
     ) ??
     chunks.find((chunk) =>
       chunk.words.some((w) => w.globalIndex === activeIdx),
-    );
+    ) ??
+    chunks.find((chunk, idx) => {
+      const nextChunk = chunks[idx + 1];
+      const upperBound = nextChunk
+        ? Math.min(chunk.endSec + 0.35, nextChunk.startSec)
+        : chunk.endSec + 0.35;
+      return timeSec >= chunk.startSec && timeSec < upperBound;
+    });
 
   if (!activeChunk) return null;
 
@@ -51,8 +60,8 @@ export const CaptionTrack: React.FC<CaptionTrackProps> = ({
     <div
       style={{
         position: "absolute",
-        left: 72,
-        right: 150,
+        left: 110,
+        right: 110,
         bottom: bottomOffsetPx,
         display: "flex",
         justifyContent: "center",
@@ -61,6 +70,7 @@ export const CaptionTrack: React.FC<CaptionTrackProps> = ({
     >
       <div
         style={{
+          maxWidth: 780,
           backgroundColor: palette.primaryInk,
           border: `${grid.strokeWidth.diagram}px solid ${palette.electricIndigo}`,
           borderRadius: grid.borderRadius.card,

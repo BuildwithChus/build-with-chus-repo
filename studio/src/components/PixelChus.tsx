@@ -10,7 +10,21 @@ import {
 import { grid, motion, palette } from "../tokens.ts";
 import { FONTS } from "../fonts.ts";
 
+export type PixelChusPose =
+  | "avatar"
+  | "thinking"
+  | "aha-idea"
+  | "pointing-diagram";
+
+const POSE_ASSET_MAP: Record<PixelChusPose, string> = {
+  avatar: "brand/identity/01_avatar.png",
+  thinking: "brand/poses/thinking.png",
+  "aha-idea": "brand/poses/aha-idea.png",
+  "pointing-diagram": "brand/poses/pointing-diagram.png",
+};
+
 export interface PixelChusProps {
+  pose?: PixelChusPose;
   assetPath?: string;
   size?: number;
   framed?: boolean;
@@ -20,13 +34,16 @@ export interface PixelChusProps {
 }
 
 export const PixelChus: React.FC<PixelChusProps> = ({
-  assetPath = "brand/identity/01_avatar.png",
+  pose,
+  assetPath,
   size = 200,
   framed = true,
   callout,
   enterFrame = 0,
   animated,
 }) => {
+  const resolvedAssetPath =
+    assetPath ?? (pose ? POSE_ASSET_MAP[pose] : POSE_ASSET_MAP.avatar);
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const shouldAnimate = animated ?? durationInFrames > 1;
@@ -72,7 +89,7 @@ export const PixelChus: React.FC<PixelChusProps> = ({
         }}
       >
         <Img
-          src={staticFile(assetPath)}
+          src={staticFile(resolvedAssetPath)}
           style={{
             width: "100%",
             height: "100%",

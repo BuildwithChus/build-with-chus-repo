@@ -1,0 +1,1087 @@
+import React from "react";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { TransitionSeries, linearTiming } from "@remotion/transitions";
+import { fade } from "@remotion/transitions/fade";
+import { z } from "zod";
+import { formats, grid, motion, palette } from "../../tokens.ts";
+import { FONTS } from "../../fonts.ts";
+import { AudioTrack, type SfxCue } from "../../components/AudioTrack.tsx";
+import { BrandCanvas } from "../../components/BrandCanvas.tsx";
+import { CaptionTrack } from "../../components/CaptionTrack.tsx";
+import { PixelChus } from "../../components/PixelChus.tsx";
+import { SafeZoneOverlay } from "../../components/SafeZoneOverlay.tsx";
+import {
+  PixelAppWindow,
+  PixelIcon,
+  PixelNotEqual,
+  WhiteboardBlock,
+  WhiteboardFrame,
+} from "../../components/TinyCityArt.tsx";
+import {
+  secToFrame,
+  splitEmDashWords,
+  type WordTimestamp,
+} from "../../lib/timestamps.ts";
+
+export const short2026001Schema = z.object({
+  showSafeZone: z.boolean().default(false),
+  voiceSrc: z.string().optional(),
+  musicSrc: z.string().optional(),
+  sfxEnabled: z.boolean().default(true),
+  durationSec: z.number().positive().optional(),
+  words: z
+    .array(
+      z.object({
+        word: z.string(),
+        startSec: z.number(),
+        endSec: z.number(),
+      }),
+    )
+    .optional(),
+});
+
+export type Short2026001Props = z.infer<typeof short2026001Schema>;
+
+const TRANSITION_FRAMES = 6;
+const WHITEBOARD_INNER_HEIGHT = 440;
+
+// Clean static fallback for CI/fresh clones when gitignored local-audio/ is absent
+const FALLBACK_WORDS: WordTimestamp[] = [
+  { word: "Ever", startSec: 0.0, endSec: 0.34 },
+  { word: "notice", startSec: 0.35, endSec: 0.7 },
+  { word: "your", startSec: 0.71, endSec: 0.88 },
+  { word: "AI", startSec: 0.89, endSec: 1.2 },
+  { word: "starts", startSec: 1.21, endSec: 1.65 },
+  { word: "sharp,", startSec: 1.66, endSec: 2.3 },
+  { word: "then", startSec: 2.4, endSec: 2.68 },
+  { word: "halfway", startSec: 2.69, endSec: 3.05 },
+  { word: "through", startSec: 3.06, endSec: 3.3 },
+  { word: "breaks", startSec: 3.31, endSec: 3.7 },
+  { word: "your", startSec: 3.71, endSec: 3.91 },
+  { word: "own", startSec: 3.92, endSec: 4.11 },
+  { word: "app?", startSec: 4.12, endSec: 4.5 },
+  { word: "It", startSec: 5.25, endSec: 5.43 },
+  { word: "isn't", startSec: 5.44, endSec: 5.74 },
+  { word: "forgetting.", startSec: 5.75, endSec: 6.7 },
+  { word: "Its", startSec: 6.78, endSec: 7.02 },
+  { word: "whiteboard", startSec: 7.03, endSec: 7.65 },
+  { word: "is", startSec: 7.66, endSec: 7.93 },
+  { word: "just", startSec: 7.94, endSec: 8.32 },
+  { word: "full.", startSec: 8.33, endSec: 8.85 },
+  { word: "AI", startSec: 9.6, endSec: 10.04 },
+  { word: "doesn't", startSec: 10.05, endSec: 10.45 },
+  { word: "have", startSec: 10.46, endSec: 10.65 },
+  { word: "permanent", startSec: 10.66, endSec: 11.08 },
+  { word: "memory.", startSec: 11.09, endSec: 11.75 },
+  { word: "Everything", startSec: 11.86, endSec: 12.3 },
+  { word: "it", startSec: 12.31, endSec: 12.44 },
+  { word: "sees", startSec: 12.45, endSec: 12.84 },
+  { word: "right", startSec: 12.85, endSec: 13.1 },
+  { word: "now", startSec: 13.11, endSec: 13.4 },
+  { word: "fits", startSec: 13.41, endSec: 13.74 },
+  { word: "on", startSec: 13.75, endSec: 13.95 },
+  { word: "one", startSec: 13.96, endSec: 14.17 },
+  { word: "whiteboard", startSec: 14.18, endSec: 14.71 },
+  { word: "with", startSec: 14.72, endSec: 14.89 },
+  { word: "limited", startSec: 14.9, endSec: 15.26 },
+  { word: "space.", startSec: 15.27, endSec: 16.0 },
+  { word: "That's", startSec: 16.11, endSec: 16.57 },
+  { word: "its", startSec: 16.58, endSec: 16.78 },
+  { word: "context", startSec: 16.79, endSec: 17.32 },
+  { word: "window.", startSec: 17.33, endSec: 17.86 },
+  { word: "Your", startSec: 18.62, endSec: 18.9 },
+  { word: "rules,", startSec: 18.91, endSec: 19.45 },
+  { word: "your", startSec: 19.49, endSec: 19.69 },
+  { word: "files,", startSec: 19.7, endSec: 20.2 },
+  { word: "and", startSec: 20.23, endSec: 20.52 },
+  { word: "every", startSec: 20.53, endSec: 20.86 },
+  { word: "message", startSec: 20.87, endSec: 21.23 },
+  { word: "in", startSec: 21.24, endSec: 21.33 },
+  { word: "the", startSec: 21.34, endSec: 21.45 },
+  { word: "chat", startSec: 21.46, endSec: 21.95 },
+  { word: "all", startSec: 21.96, endSec: 22.26 },
+  { word: "take", startSec: 22.27, endSec: 22.52 },
+  { word: "up", startSec: 22.53, endSec: 22.67 },
+  { word: "space", startSec: 22.68, endSec: 23.02 },
+  { word: "there.", startSec: 23.03, endSec: 23.46 },
+  { word: "Once", startSec: 24.12, endSec: 24.48 },
+  { word: "it", startSec: 24.49, endSec: 24.62 },
+  { word: "gets", startSec: 24.63, endSec: 24.85 },
+  { word: "crowded,", startSec: 24.86, endSec: 25.65 },
+  { word: "your", startSec: 25.71, endSec: 25.87 },
+  { word: "rules", startSec: 25.88, endSec: 26.2 },
+  { word: "get", startSec: 26.21, endSec: 26.42 },
+  { word: "buried", startSec: 26.43, endSec: 27.05 },
+  { word: "and", startSec: 27.08, endSec: 27.43 },
+  { word: "older", startSec: 27.44, endSec: 27.78 },
+  { word: "messages", startSec: 27.79, endSec: 28.5 },
+  { word: "fall", startSec: 28.53, endSec: 28.88 },
+  { word: "off", startSec: 28.89, endSec: 29.05 },
+  { word: "the", startSec: 29.06, endSec: 29.21 },
+  { word: "edge.", startSec: 29.22, endSec: 29.75 },
+  { word: "That's", startSec: 29.77, endSec: 30.2 },
+  { word: "when", startSec: 30.25, endSec: 30.48 },
+  { word: "it", startSec: 30.5, endSec: 30.62 },
+  { word: "breaks", startSec: 30.63, endSec: 31.04 },
+  { word: "what", startSec: 31.05, endSec: 31.27 },
+  { word: "already", startSec: 31.28, endSec: 31.64 },
+  { word: "worked.", startSec: 31.65, endSec: 32.1 },
+  { word: "Start", startSec: 32.4, endSec: 32.83 },
+  { word: "a", startSec: 32.84, endSec: 32.97 },
+  { word: "fresh", startSec: 32.98, endSec: 33.29 },
+  { word: "chat", startSec: 33.3, endSec: 33.71 },
+  { word: "for", startSec: 33.72, endSec: 33.91 },
+  { word: "each", startSec: 33.92, endSec: 34.16 },
+  { word: "new", startSec: 34.17, endSec: 34.33 },
+  { word: "task,", startSec: 34.34, endSec: 34.9 },
+  { word: "and", startSec: 35.1, endSec: 35.31 },
+  { word: "bring", startSec: 35.32, endSec: 35.6 },
+  { word: "only", startSec: 35.61, endSec: 35.92 },
+  { word: "a", startSec: 35.93, endSec: 36.0 },
+  { word: "short", startSec: 36.01, endSec: 36.29 },
+  { word: "summary.", startSec: 36.3, endSec: 37.0 },
+  { word: "Keep", startSec: 37.3, endSec: 37.6 },
+  { word: "the", startSec: 37.61, endSec: 37.73 },
+  { word: "whiteboard", startSec: 37.74, endSec: 38.25 },
+  { word: "clean,", startSec: 38.26, endSec: 38.8 },
+  { word: "and", startSec: 39.08, endSec: 39.3 },
+  { word: "your", startSec: 39.31, endSec: 39.53 },
+  { word: "AI", startSec: 39.54, endSec: 40.04 },
+  { word: "stays", startSec: 40.05, endSec: 40.6 },
+  { word: "sharp.", startSec: 40.61, endSec: 41.35 },
+];
+
+function findWordStartSec(
+  words: WordTimestamp[],
+  targetLower: string,
+  minSec: number,
+  fallbackSec: number,
+): number {
+  for (const w of words) {
+    if (w.startSec < minSec) continue;
+    const clean = w.word.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (clean === targetLower) {
+      return w.startSec;
+    }
+  }
+  return fallbackSec;
+}
+
+const CONTENT_COLUMN_STYLE: React.CSSProperties = {
+  width: "100%",
+  maxWidth: 752,
+  margin: "0 auto",
+};
+
+const LOCKED_BOARD_TOP_PADDING = 220;
+
+const Scene1Hook: React.FC<{
+  breaksFrame: number;
+  whiteboardFrame: number;
+  fullFrame: number;
+}> = ({ breaksFrame, whiteboardFrame, fullFrame }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const titleSpring = spring({
+    frame,
+    fps,
+    config: motion.springs.snappy,
+  });
+
+  const tiltProgress = spring({
+    frame: Math.max(0, frame - breaksFrame),
+    fps,
+    config: motion.springs.pop,
+  });
+
+  const barFill = interpolate(
+    frame,
+    [whiteboardFrame, Math.max(whiteboardFrame + 12, fullFrame + 10)],
+    [22, 100],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+  const barVisible = spring({
+    frame: Math.max(0, frame - Math.max(12, whiteboardFrame - 18)),
+    fps,
+    config: motion.springs.snappy,
+  });
+  const isFull = barFill >= 98;
+
+  return (
+    <BrandCanvas theme="dark" showDotGrid showPixelCorners cornerSize={26} animatedCorners>
+      <AbsoluteFill
+        style={{
+          paddingTop: formats.short.safeZonePx.top + 36,
+          paddingBottom: formats.short.safeZonePx.bottom + 190,
+          paddingLeft: 100,
+          paddingRight: 100,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          alignItems: "center",
+          textAlign: "center",
+        }}
+      >
+        <div
+          style={{
+            ...CONTENT_COLUMN_STYLE,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 28,
+            transform: `scale(${interpolate(titleSpring, [0, 1], [0.92, 1])})`,
+            opacity: titleSpring,
+          }}
+        >
+          <h1
+            style={{
+              margin: 0,
+              fontFamily: FONTS.pixelDisplay,
+              fontSize: 72,
+              lineHeight: 1.12,
+              color: palette.creamCanvas,
+              letterSpacing: "-0.02em",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+          >
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 18,
+              }}
+            >
+              <span>CONTEXT</span>
+              <PixelNotEqual size={60} color={palette.sparkCyan} />
+            </span>
+            <span
+              style={{
+                display: "inline-block",
+                marginTop: 14,
+                backgroundColor: palette.electricIndigo,
+                color: palette.creamCanvas,
+                padding: "6px 24px",
+                borderRadius: 12,
+                borderBottom: `7px solid ${palette.sparkCyan}`,
+              }}
+            >
+              MEMORY
+            </span>
+          </h1>
+
+          <PixelAppWindow
+            width={500}
+            height={196}
+            brokenProgress={tiltProgress}
+            theme="dark"
+          />
+
+          {/* Compact mini capacity bar filling rapidly to FULL */}
+          <div
+            style={{
+              width: 480,
+              opacity: barVisible,
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+            }}
+          >
+            <div
+              style={{
+                flex: 1,
+                height: 22,
+                backgroundColor: palette.slateCodeWindow,
+                border: `3px solid ${isFull ? palette.sparkCyan : palette.electricIndigo}`,
+                borderRadius: grid.borderRadius.pill,
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  height: "100%",
+                  width: `${barFill}%`,
+                  backgroundColor: isFull ? palette.sparkCyan : palette.electricIndigo,
+                }}
+              />
+            </div>
+            <span
+              style={{
+                fontFamily: FONTS.mono,
+                fontSize: 20,
+                fontWeight: 700,
+                color: isFull ? palette.primaryInk : palette.softLavender,
+                backgroundColor: isFull ? palette.sparkCyan : palette.slateCodeWindow,
+                padding: "4px 14px",
+                borderRadius: grid.borderRadius.pill,
+              }}
+            >
+              {isFull ? "FULL" : `${Math.round(barFill)}%`}
+            </span>
+          </div>
+        </div>
+
+        <PixelChus pose="avatar" size={220} framed enterFrame={8} />
+      </AbsoluteFill>
+    </BrandCanvas>
+  );
+};
+
+const Scene2WhiteboardModel: React.FC<{
+  crossFrame: number;
+  everythingFrame: number;
+  limitedFrame: number;
+  contextFrame: number;
+}> = ({ crossFrame, everythingFrame, limitedFrame, contextFrame }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const vaultEnter = spring({
+    frame: Math.max(0, frame - 4),
+    fps,
+    config: motion.springs.snappy,
+  });
+
+  const crossPop = spring({
+    frame: Math.max(0, frame - crossFrame),
+    fps,
+    config: motion.springs.pop,
+  });
+
+  const vaultExit = interpolate(
+    frame,
+    [Math.max(crossFrame + 16, everythingFrame - 10), everythingFrame],
+    [1, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
+  const boardEnter = spring({
+    frame: Math.max(0, frame - everythingFrame),
+    fps,
+    config: motion.springs.snappy,
+  });
+
+  const bracketPop = spring({
+    frame: Math.max(0, frame - limitedFrame),
+    fps,
+    config: motion.springs.pop,
+  });
+
+  const showBoard = frame >= everythingFrame - 4;
+  const boardTitle = frame >= contextFrame ? "CONTEXT WINDOW" : "WHITEBOARD";
+
+  return (
+    <BrandCanvas theme="light" showDotGrid showPixelCorners cornerSize={26} animatedCorners>
+      <AbsoluteFill
+        style={{
+          paddingTop: LOCKED_BOARD_TOP_PADDING,
+          paddingBottom: formats.short.safeZonePx.bottom + 190,
+          paddingLeft: 100,
+          paddingRight: 100,
+        }}
+      >
+        {/* Beat 2A: Vault ("MEMORY") stamped out with bold indigo X */}
+        {vaultExit > 0.02 && (
+          <div
+            style={{
+              ...CONTENT_COLUMN_STYLE,
+              height: 540,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 28,
+              opacity: vaultEnter * vaultExit,
+              transform: `scale(${interpolate(vaultEnter, [0, 1], [0.9, 1])})`,
+            }}
+          >
+            <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <PixelIcon type="vault" size={180} />
+              {/* Bold indigo pixel-style X stamp */}
+              <svg
+                width={200}
+                height={200}
+                viewBox="0 0 20 20"
+                shapeRendering="crispEdges"
+                style={{
+                  position: "absolute",
+                  opacity: crossPop,
+                  transform: `scale(${interpolate(crossPop, [0, 1], [1.35, 1])})`,
+                }}
+              >
+                <line
+                  x1="3"
+                  y1="3"
+                  x2="17"
+                  y2="17"
+                  stroke={palette.electricIndigo}
+                  strokeWidth="2.8"
+                  strokeLinecap="square"
+                />
+                <line
+                  x1="17"
+                  y1="3"
+                  x2="3"
+                  y2="17"
+                  stroke={palette.electricIndigo}
+                  strokeWidth="2.8"
+                  strokeLinecap="square"
+                />
+              </svg>
+            </div>
+
+            <span
+              style={{
+                fontFamily: FONTS.pixelDisplay,
+                fontSize: 48,
+                color: palette.primaryInk,
+                opacity: interpolate(crossPop, [0, 1], [1, 0.45]),
+              }}
+            >
+              PERMANENT MEMORY
+            </span>
+          </div>
+        )}
+
+        {/* Beat 2B: Persistent empty Whiteboard enters at locked Y-position */}
+        {showBoard && (
+          <div
+            style={{
+              ...CONTENT_COLUMN_STYLE,
+              opacity: boardEnter,
+              transform: `translateY(${interpolate(boardEnter, [0, 1], [24, 0])}px) scale(${interpolate(boardEnter, [0, 1], [0.96, 1])})`,
+            }}
+          >
+            <WhiteboardFrame
+              title={boardTitle}
+              percent={0}
+              bracketProgress={bracketPop}
+              height={WHITEBOARD_INNER_HEIGHT}
+            >
+              <div
+                style={{
+                  position: "relative",
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
+                  gap: 14,
+                }}
+              >
+                {/* 3 subtle dashed empty-slot guides so the whiteboard looks genuinely empty */}
+                {[92, 124, 154].map((slotHeight, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      width: "100%",
+                      height: slotHeight,
+                      border: `2px dashed ${palette.softLavender}`,
+                      borderRadius: grid.borderRadius.card,
+                      opacity: 0.55,
+                    }}
+                  />
+                ))}
+
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    pointerEvents: "none",
+                  }}
+                >
+                  <div
+                    style={{
+                      backgroundColor: palette.primaryInk,
+                      color: palette.sparkCyan,
+                      border: `3px solid ${palette.sparkCyan}`,
+                      borderRadius: grid.borderRadius.pill,
+                      padding: "12px 28px",
+                      fontFamily: FONTS.mono,
+                      fontSize: 24,
+                      fontWeight: 700,
+                      opacity: bracketPop,
+                      transform: `scale(${interpolate(bracketPop, [0, 1], [0.85, 1])})`,
+                      boxShadow: `0 6px 0 ${palette.electricIndigo}`,
+                    }}
+                  >
+                    LIMITED SPACE
+                  </div>
+                </div>
+              </div>
+            </WhiteboardFrame>
+          </div>
+        )}
+      </AbsoluteFill>
+    </BrandCanvas>
+  );
+};
+
+const Scene3FillingWhiteboard: React.FC<{
+  rulesFrame: number;
+  filesFrame: number;
+  chatFrame: number;
+}> = ({ rulesFrame, filesFrame, chatFrame }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const rulesAnim = spring({
+    frame: Math.max(0, frame - rulesFrame),
+    fps,
+    config: motion.springs.snappy,
+  });
+  const filesAnim = spring({
+    frame: Math.max(0, frame - filesFrame),
+    fps,
+    config: motion.springs.snappy,
+  });
+  const chatAnim = spring({
+    frame: Math.max(0, frame - chatFrame),
+    fps,
+    config: motion.springs.snappy,
+  });
+
+  const percent = interpolate(
+    frame,
+    [0, rulesFrame, filesFrame, chatFrame, chatFrame + 24],
+    [10, 28, 56, 85, 85],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
+  return (
+    <BrandCanvas theme="light" showDotGrid showPixelCorners cornerSize={26} animatedCorners>
+      <AbsoluteFill
+        style={{
+          paddingTop: LOCKED_BOARD_TOP_PADDING,
+          paddingBottom: formats.short.safeZonePx.bottom + 190,
+          paddingLeft: 100,
+          paddingRight: 100,
+        }}
+      >
+        <div style={CONTENT_COLUMN_STYLE}>
+          <WhiteboardFrame
+            title="WHITEBOARD"
+            percent={percent}
+            height={WHITEBOARD_INNER_HEIGHT}
+          >
+            <WhiteboardBlock
+              label="Rules"
+              icon="pin"
+              variant="rules"
+              height={92}
+              opacity={interpolate(rulesAnim, [0, 0.45], [0, 1], { extrapolateRight: "clamp" })}
+              transform={`translateY(${interpolate(rulesAnim, [0, 1], [20, 0])}px)`}
+            />
+            <WhiteboardBlock
+              label="Files"
+              icon="file"
+              variant="files"
+              height={124}
+              opacity={interpolate(filesAnim, [0, 0.45], [0, 1], { extrapolateRight: "clamp" })}
+              transform={`translateY(${interpolate(filesAnim, [0, 1], [20, 0])}px)`}
+            />
+            <WhiteboardBlock
+              label="Chat"
+              icon="chat"
+              variant="chat"
+              height={154}
+              opacity={interpolate(chatAnim, [0, 0.45], [0, 1], { extrapolateRight: "clamp" })}
+              transform={`translateY(${interpolate(chatAnim, [0, 1], [20, 0])}px)`}
+            />
+          </WhiteboardFrame>
+        </div>
+      </AbsoluteFill>
+    </BrandCanvas>
+  );
+};
+
+const Scene4CrowdingFalloff: React.FC<{
+  crowdedFrame: number;
+  buriedFrame: number;
+  fallFrame: number;
+  breakFrame: number;
+}> = ({ crowdedFrame, buriedFrame, fallFrame, breakFrame }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const percent = interpolate(
+    frame,
+    [0, Math.max(12, crowdedFrame + 18)],
+    [85, 100],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
+  const rulesOpacity = interpolate(
+    frame,
+    [Math.max(0, buriedFrame - 6), buriedFrame + 12],
+    [1, 0.25],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
+  const crowdEnter = spring({
+    frame: Math.max(0, frame - crowdedFrame),
+    fps,
+    config: motion.springs.snappy,
+  });
+
+  const fallProgress = spring({
+    frame: Math.max(0, frame - fallFrame),
+    fps,
+    config: { damping: 18, stiffness: 130, mass: 0.9 },
+  });
+
+  const breakPop = spring({
+    frame: Math.max(0, frame - breakFrame),
+    fps,
+    config: motion.springs.pop,
+  });
+
+  const fallX = interpolate(fallProgress, [0, 1], [0, 560]);
+  const fallY = fallProgress * fallProgress * 280;
+  const fallRot = interpolate(fallProgress, [0, 1], [0, 18]);
+  const fallOpacity = interpolate(fallProgress, [0, 0.7, 1], [1, 0.45, 0], {
+    extrapolateRight: "clamp",
+  });
+
+  return (
+    <BrandCanvas theme="light" showDotGrid showPixelCorners cornerSize={26} animatedCorners>
+      <AbsoluteFill
+        style={{
+          paddingTop: LOCKED_BOARD_TOP_PADDING,
+          paddingBottom: formats.short.safeZonePx.bottom + 190,
+          paddingLeft: 100,
+          paddingRight: 100,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <div style={CONTENT_COLUMN_STYLE}>
+          <WhiteboardFrame
+            title="WHITEBOARD"
+            percent={percent}
+            isFull={percent >= 98}
+            overflowVisible
+            height={WHITEBOARD_INNER_HEIGHT}
+          >
+            {/* Rules block gets visually buried/dimmed */}
+            <WhiteboardBlock
+              label="Rules"
+              icon="pin"
+              variant="rules"
+              height={78}
+              opacity={rulesOpacity}
+            />
+
+            {/* Files block */}
+            <WhiteboardBlock
+              label="Files"
+              icon="file"
+              variant="files"
+              height={88}
+            />
+
+            {/* Slot 3: New Chat pushes Older Messages off the right rim (zero empty gap) */}
+            <div style={{ position: "relative", height: 92, width: "100%" }}>
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  opacity: crowdEnter,
+                  transform: `translateX(${interpolate(crowdEnter, [0, 1], [-120, 0])}px)`,
+                }}
+              >
+                <WhiteboardBlock
+                  label="New Chat"
+                  icon="warning"
+                  variant="noise"
+                  height={92}
+                />
+              </div>
+
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                }}
+              >
+                <WhiteboardBlock
+                  label="Older Messages"
+                  icon="chat"
+                  variant="chat"
+                  height={92}
+                  opacity={fallOpacity}
+                  transform={`translate(${fallX}px, ${fallY}px) rotate(${fallRot}deg)`}
+                />
+              </div>
+            </div>
+
+            {/* Slot 4: Extra Chat noise keeps board 100% jammed edge-to-edge */}
+            <WhiteboardBlock
+              label="More Chat"
+              icon="warning"
+              variant="noise"
+              height={96}
+              opacity={interpolate(crowdEnter, [0, 0.4], [0.4, 1], {
+                extrapolateRight: "clamp",
+              })}
+            />
+          </WhiteboardFrame>
+        </div>
+
+        {/* Visual consequence below: connector + PixelAppWindow tilting & cracking on "breaks" */}
+        <div
+          style={{
+            ...CONTENT_COLUMN_STYLE,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 10,
+            paddingBottom: 10,
+          }}
+        >
+          <svg width={24} height={26} viewBox="0 0 24 26" shapeRendering="crispEdges">
+            <rect
+              x="10"
+              y="0"
+              width="4"
+              height="16"
+              fill={percent >= 98 ? palette.sparkCyan : palette.electricIndigo}
+            />
+            <polygon
+              points="4,14 12,26 20,14"
+              fill={percent >= 98 ? palette.sparkCyan : palette.electricIndigo}
+            />
+          </svg>
+          <PixelAppWindow
+            width={460}
+            height={180}
+            brokenProgress={breakPop}
+            theme="light"
+          />
+        </div>
+      </AbsoluteFill>
+    </BrandCanvas>
+  );
+};
+
+const Scene5CleanWhiteboard: React.FC<{
+  freshFrame: number;
+  summaryFrame: number;
+  cleanFrame: number;
+}> = ({ freshFrame, summaryFrame, cleanFrame }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const clutterOpacity = interpolate(
+    frame,
+    [freshFrame, freshFrame + 16],
+    [1, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
+  const wiperProgress = interpolate(
+    frame,
+    [freshFrame, freshFrame + 22],
+    [0, 1],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+
+  const summaryEnter = spring({
+    frame: Math.max(0, frame - summaryFrame),
+    fps,
+    config: motion.springs.snappy,
+  });
+
+  const pillEnter = spring({
+    frame: Math.max(0, frame - cleanFrame),
+    fps,
+    config: motion.springs.pop,
+  });
+
+  const emptyPercent = interpolate(
+    frame,
+    [freshFrame, freshFrame + 18],
+    [100, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+  const summaryBump = interpolate(
+    frame,
+    [summaryFrame, summaryFrame + 14],
+    [0, 15],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+  const percent = emptyPercent + summaryBump;
+
+  return (
+    <BrandCanvas theme="light" showDotGrid showPixelCorners cornerSize={26} animatedCorners>
+      <AbsoluteFill
+        style={{
+          paddingTop: LOCKED_BOARD_TOP_PADDING,
+          paddingBottom: formats.short.safeZonePx.bottom + 190,
+          paddingLeft: 100,
+          paddingRight: 100,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <div style={CONTENT_COLUMN_STYLE}>
+          <WhiteboardFrame
+            title={frame >= freshFrame ? "FRESH CHAT" : "WHITEBOARD"}
+            percent={percent}
+            wiperProgress={wiperProgress}
+            height={WHITEBOARD_INNER_HEIGHT}
+          >
+            {/* Cluttered blocks swept away on "fresh" */}
+            {clutterOpacity > 0.02 && (
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 20,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 14,
+                  opacity: clutterOpacity,
+                  transform: `scale(${interpolate(clutterOpacity, [0, 1], [0.88, 1])})`,
+                  pointerEvents: "none",
+                }}
+              >
+                <WhiteboardBlock label="Rules" icon="pin" variant="rules" height={78} opacity={0.35} />
+                <WhiteboardBlock label="Files" icon="file" variant="files" height={88} />
+                <WhiteboardBlock label="New Chat" icon="warning" variant="noise" height={92} />
+                <WhiteboardBlock label="More Chat" icon="warning" variant="noise" height={96} />
+              </div>
+            )}
+
+            {/* Single crisp Short Summary card drops in on "summary", leaving ~85% open space */}
+            {frame >= summaryFrame - 2 && (
+              <div
+                style={{
+                  opacity: summaryEnter,
+                  transform: `translateY(${interpolate(summaryEnter, [0, 1], [-18, 0])}px) scale(${interpolate(summaryEnter, [0, 1], [0.94, 1])})`,
+                }}
+              >
+                <WhiteboardBlock
+                  label="Short Summary"
+                  icon="summary"
+                  variant="summary"
+                  height={104}
+                />
+              </div>
+            )}
+          </WhiteboardFrame>
+        </div>
+
+        <div
+          style={{
+            ...CONTENT_COLUMN_STYLE,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 24,
+          }}
+        >
+          <PixelChus
+            pose="aha-idea"
+            size={220}
+            framed
+            enterFrame={Math.max(12, summaryFrame)}
+          />
+
+          <div
+            style={{
+              backgroundColor: palette.primaryInk,
+              color: palette.creamCanvas,
+              border: `4px solid ${palette.sparkCyan}`,
+              borderRadius: grid.borderRadius.card,
+              padding: "14px 30px",
+              fontFamily: FONTS.sans,
+              fontSize: 32,
+              fontWeight: 700,
+              opacity: interpolate(pillEnter, [0, 0.45], [0, 1], {
+                extrapolateRight: "clamp",
+              }),
+              transform: `translateY(${interpolate(pillEnter, [0, 1], [14, 0])}px) scale(${interpolate(pillEnter, [0, 1], [0.94, 1])})`,
+              boxShadow: `0 6px 0 ${palette.electricIndigo}`,
+            }}
+          >
+            Clean Whiteboard = Sharp AI
+          </div>
+        </div>
+      </AbsoluteFill>
+    </BrandCanvas>
+  );
+};
+
+export const Short2026001ContextWindows: React.FC<Short2026001Props> = ({
+  showSafeZone,
+  voiceSrc,
+  musicSrc,
+  sfxEnabled,
+  words,
+}) => {
+  const { fps, durationInFrames } = useVideoConfig();
+  const activeWords = splitEmDashWords(
+    words && words.length > 0 ? words : FALLBACK_WORDS,
+  );
+
+  // Beat boundaries aligned right before each sentence starts
+  const s2Sec = findWordStartSec(activeWords, "ai", 7.8, 8.7) - 0.15;
+  const s3Sec = findWordStartSec(activeWords, "your", s2Sec + 4.0, 18.65) - 0.15;
+  const s4Sec = findWordStartSec(activeWords, "once", s3Sec + 3.0, 24.07) - 0.15;
+  const s5Sec = findWordStartSec(activeWords, "start", s4Sec + 5.0, 32.4) - 0.15;
+
+  const f2 = secToFrame(s2Sec, fps);
+  const f3 = secToFrame(s3Sec, fps);
+  const f4 = secToFrame(s4Sec, fps);
+  const f5 = Math.max(f4 + 30, secToFrame(s5Sec, fps));
+
+  // Scene 1 sub-cues
+  const s1BreaksFrame = Math.max(18, secToFrame(findWordStartSec(activeWords, "breaks", 1.5, 3.48), fps));
+  const s1WhiteboardFrame = Math.max(s1BreaksFrame + 15, secToFrame(findWordStartSec(activeWords, "whiteboard", 5.0, 6.87), fps));
+  const s1FullFrame = Math.max(s1WhiteboardFrame + 15, secToFrame(findWordStartSec(activeWords, "full", 6.5, 7.86), fps));
+
+  // Scene 2 sub-cues
+  const crossFrame = Math.max(12, secToFrame(findWordStartSec(activeWords, "permanent", s2Sec, s2Sec + 1.2) - s2Sec, fps));
+  const everythingFrame = Math.max(crossFrame + 22, secToFrame(findWordStartSec(activeWords, "everything", s2Sec, s2Sec + 2.7) - s2Sec, fps));
+  const limitedFrame = Math.max(everythingFrame + 20, secToFrame(findWordStartSec(activeWords, "limited", s2Sec, s2Sec + 6.2) - s2Sec, fps));
+  const contextFrame = Math.max(limitedFrame + 15, secToFrame(findWordStartSec(activeWords, "context", s2Sec, s2Sec + 8.2) - s2Sec, fps));
+
+  // Scene 3 sub-cues
+  const rulesFrame = Math.max(6, secToFrame(findWordStartSec(activeWords, "rules", s3Sec, s3Sec + 0.4) - s3Sec, fps));
+  const filesFrame = Math.max(rulesFrame + 12, secToFrame(findWordStartSec(activeWords, "files", s3Sec, s3Sec + 1.1) - s3Sec, fps));
+  const chatFrame = Math.max(filesFrame + 12, secToFrame(findWordStartSec(activeWords, "message", s3Sec, s3Sec + 2.3) - s3Sec, fps));
+
+  // Scene 4 sub-cues
+  const crowdedFrame = Math.max(8, secToFrame(findWordStartSec(activeWords, "crowded", s4Sec, s4Sec + 0.8) - s4Sec, fps));
+  const buriedFrame = Math.max(crowdedFrame + 15, secToFrame(findWordStartSec(activeWords, "buried", s4Sec, s4Sec + 2.3) - s4Sec, fps));
+  const fallFrame = Math.max(buriedFrame + 15, secToFrame(findWordStartSec(activeWords, "fall", s4Sec, s4Sec + 4.3) - s4Sec, fps));
+  const breakFrame = Math.max(fallFrame + 18, secToFrame(findWordStartSec(activeWords, "breaks", s4Sec, s4Sec + 6.7) - s4Sec, fps));
+
+  // Scene 5 sub-cues (Option A: fresh -> summary -> clean)
+  const freshFrame = Math.max(12, secToFrame(findWordStartSec(activeWords, "fresh", s5Sec, s5Sec + 0.7) - s5Sec, fps));
+  const summaryFrame = Math.max(freshFrame + 32, secToFrame(findWordStartSec(activeWords, "summary", s5Sec, s5Sec + 4.0) - s5Sec, fps));
+  const cleanFrame = Math.max(summaryFrame + 20, secToFrame(findWordStartSec(activeWords, "clean", s5Sec, s5Sec + 6.0) - s5Sec, fps));
+
+  const sfxCues: SfxCue[] = [
+    { frame: 0, type: "ding", volume: 0.18 },
+    { frame: f2, type: "whoosh", volume: 0.16 },
+    { frame: f3, type: "switch", volume: 0.16 },
+    { frame: f4, type: "whip", volume: 0.2 },
+    { frame: f5, type: "whoosh", volume: 0.18 },
+  ];
+
+  return (
+    <AbsoluteFill>
+      <AudioTrack
+        voiceSrc={voiceSrc}
+        musicSrc={musicSrc}
+        sfxCues={sfxCues}
+        sfxEnabled={sfxEnabled}
+      />
+
+      <TransitionSeries>
+        <TransitionSeries.Sequence durationInFrames={f2 + TRANSITION_FRAMES}>
+          <Scene1Hook
+            breaksFrame={s1BreaksFrame}
+            whiteboardFrame={s1WhiteboardFrame}
+            fullFrame={s1FullFrame}
+          />
+        </TransitionSeries.Sequence>
+
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={f3 - f2 + TRANSITION_FRAMES}>
+          <Scene2WhiteboardModel
+            crossFrame={crossFrame}
+            everythingFrame={everythingFrame}
+            limitedFrame={limitedFrame}
+            contextFrame={contextFrame}
+          />
+        </TransitionSeries.Sequence>
+
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={f4 - f3 + TRANSITION_FRAMES}>
+          <Scene3FillingWhiteboard
+            rulesFrame={rulesFrame}
+            filesFrame={filesFrame}
+            chatFrame={chatFrame}
+          />
+        </TransitionSeries.Sequence>
+
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={f5 - f4 + TRANSITION_FRAMES}>
+          <Scene4CrowdingFalloff
+            crowdedFrame={crowdedFrame}
+            buriedFrame={buriedFrame}
+            fallFrame={fallFrame}
+            breakFrame={breakFrame}
+          />
+        </TransitionSeries.Sequence>
+
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={Math.max(30, durationInFrames - f5)}>
+          <Scene5CleanWhiteboard
+            freshFrame={freshFrame}
+            summaryFrame={summaryFrame}
+            cleanFrame={cleanFrame}
+          />
+        </TransitionSeries.Sequence>
+      </TransitionSeries>
+
+      <CaptionTrack
+        words={activeWords}
+        highlightWords={[
+          "sharp",
+          "breaks",
+          "forgetting",
+          "whiteboard",
+          "full",
+          "permanent",
+          "memory",
+          "limited",
+          "space",
+          "context",
+          "window",
+          "rules",
+          "files",
+          "message",
+          "chat",
+          "crowded",
+          "buried",
+          "older",
+          "edge",
+          "task",
+          "summary",
+          "fresh",
+          "clean",
+        ]}
+        bottomOffsetPx={formats.short.safeZonePx.bottom + 16}
+      />
+
+      <SafeZoneOverlay format="short" visible={showSafeZone} />
+    </AbsoluteFill>
+  );
+};

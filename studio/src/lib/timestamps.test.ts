@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import {
   frameToSec,
   getActiveWordIndex,
+  getDurationInFramesFromTimestamps,
   groupWordsIntoLines,
   normalizeElevenLabsAlignment,
   normalizeWhisperTimestamps,
   secToFrame,
+  splitEmDashWords,
 } from "./timestamps.ts";
 import {
   getActiveScene,
@@ -43,6 +45,60 @@ describe("timestamps utilities", () => {
     assert.deepEqual(fromWords, [{ word: "hello", startSec: 1.0, endSec: 1.3 }]);
   });
 
+  it("normalizes whisper-cli -ml 1 -sow -oj and -ojf token outputs", () => {
+    const fromSplitWords = normalizeWhisperTimestamps({
+      transcription: [
+        { text: "[_BEG_]", offsets: { from: 0, to: 0 } },
+        { text: " Git", offsets: { from: 120, to: 420 } },
+        { text: " snapshots.", offsets: { from: 450, to: 980 } },
+      ],
+    });
+    assert.deepEqual(fromSplitWords, [
+      { word: "Git", startSec: 0.12, endSec: 0.42 },
+      { word: "snapshots.", startSec: 0.45, endSec: 0.98 },
+    ]);
+
+    const fromOjfTokens = normalizeWhisperTimestamps({
+      transcription: [
+        {
+          text: " Git snapshots.",
+          offsets: { from: 0, to: 1000 },
+          tokens: [
+            { text: "[_BEG_]", offsets: { from: 0, to: 0 } },
+            { text: " Git", offsets: { from: 100, to: 380 } },
+            { text: " snap", offsets: { from: 400, to: 650 } },
+            { text: "shots", offsets: { from: 650, to: 950 } },
+            { text: ".", offsets: { from: 950, to: 990 } },
+            { text: "[_TT_100]", offsets: { from: 990, to: 1000 } },
+          ],
+        },
+      ],
+    });
+    assert.deepEqual(fromOjfTokens, [
+      { word: "Git", startSec: 0.1, endSec: 0.38 },
+      { word: "snapshots.", startSec: 0.4, endSec: 0.99 },
+    ]);
+  });
+
+  it("computes composition duration in frames from explicit or inferred audio duration", () => {
+    const words = [
+      { word: "Context", startSec: 0.1, endSec: 0.6 },
+      { word: "window.", startSec: 0.65, endSec: 1.2 },
+    ];
+    assert.equal(
+      getDurationInFramesFromTimestamps(words, 30, { durationSec: 2.5 }),
+      75,
+    );
+    assert.equal(
+      getDurationInFramesFromTimestamps(words, 30),
+      Math.ceil((1.2 + 0.35) * 30),
+    );
+    assert.equal(
+      getDurationInFramesFromTimestamps([], 30, { minFrames: 90 }),
+      90,
+    );
+  });
+
   it("converts ElevenLabs character alignment into word timestamps", () => {
     const chars = ["G", "i", "t", " ", "r", "u", "n"];
     const starts = [0.0, 0.08, 0.16, 0.24, 0.3, 0.38, 0.46];
@@ -58,6 +114,54 @@ describe("timestamps utilities", () => {
       { word: "Git", startSec: 0.0, endSec: 0.24 },
       { word: "run", startSec: 0.3, endSec: 0.55 },
     ]);
+
+    const dashChars = ["t", "o", "k", "e", "n", "s", "—", "t", "a", "k", "e", "s"];
+    const dashStarts = dashChars.map((_, idx) => Number((idx * 0.05).toFixed(2)));
+    const dashEnds = dashChars.map((_, idx) => Number(((idx + 1) * 0.05).toFixed(2)));
+    const dashWords = normalizeElevenLabsAlignment({
+      characters: dashChars,
+      character_start_times_seconds: dashStarts,
+      character_end_times_seconds: dashEnds,
+    });
+    assert.deepEqual(dashWords, [
+      { word: "tokens—", startSec: 0.0, endSec: 0.35 },
+      { word: "takes", startSec: 0.35, endSec: 0.6 },
+    ]);
+  });
+
+  it("splits em-dash joined words proportionally", () => {
+    const split = splitEmDashWords([
+      { word: "tokens—takes", startSec: 21.4, endSec: 22.5 },
+      { word: "sharp—that's", startSec: 48.0, endSec: 49.2 },
+    ]);
+    assert.equal(split.length, 4);
+    assert.equal(split[0].word, "tokens—");
+    assert.equal(split[1].word, "takes");
+    assert.equal(split[2].word, "sharp—");
+    assert.equal(split[3].word, "that's");
+    assert.ok(split[0].endSec > split[0].startSec);
+    assert.equal(split[0].endSec, split[1].startSec);
+  });
+
+  it("breaks caption chunks on sentence punctuation and long pauses", () => {
+    const sentenceBreak = groupWordsIntoLines(
+      [
+        { word: "full.", startSec: 4.3, endSec: 4.8 },
+        { word: "Picture", startSec: 5.0, endSec: 5.4 },
+      ],
+      40,
+    );
+    assert.equal(sentenceBreak.length, 2);
+
+    const pauseBreak = groupWordsIntoLines(
+      [
+        { word: "The", startSec: 38.0, endSec: 38.1 },
+        { word: "fix?", startSec: 38.2, endSec: 38.7 },
+        { word: "Summarize", startSec: 39.25, endSec: 39.8 },
+      ],
+      40,
+    );
+    assert.equal(pauseBreak.length, 2);
   });
 
   it("finds active word index and groups caption lines", () => {

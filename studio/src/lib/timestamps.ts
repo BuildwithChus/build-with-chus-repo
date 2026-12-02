@@ -13,17 +13,42 @@ export interface WhisperWordInput {
   endSec?: number;
 }
 
+export interface WhisperCppToken {
+  text: string;
+  offsets?: {
+    from: number;
+    to: number;
+  };
+}
+
+export interface WhisperCppSegment {
+  text?: string;
+  offsets?: {
+    from: number;
+    to: number;
+  };
+  tokens?: WhisperCppToken[];
+}
+
 export interface WhisperInput {
   words?: WhisperWordInput[];
   segments?: Array<{
     words?: WhisperWordInput[];
   }>;
+  transcription?: WhisperCppSegment[];
 }
 
 export interface ElevenLabsAlignmentInput {
   characters: string[];
   character_start_times_seconds: number[];
   character_end_times_seconds: number[];
+}
+
+export interface AudioTimestampFile {
+  durationSec: number;
+  source: "whisper-cli" | "elevenlabs" | "whisper" | "manual";
+  audioFile?: string;
+  words: WordTimestamp[];
 }
 
 export function secToFrame(sec: number, fps: number): number {
@@ -34,7 +59,80 @@ export function frameToSec(frame: number, fps: number): number {
   return frame / fps;
 }
 
+const SPECIAL_WHISPER_TOKEN_RE = /^\[.*\]$/;
+
+function normalizeWhisperCppTranscription(
+  transcription: WhisperCppSegment[],
+): WordTimestamp[] {
+  const result: WordTimestamp[] = [];
+
+  for (const segment of transcription) {
+    const trimmedText = (segment.text ?? "").trim();
+    if (!trimmedText || SPECIAL_WHISPER_TOKEN_RE.test(trimmedText)) {
+      continue;
+    }
+
+    const hasMultiWordText = /\s/.test(trimmedText);
+    const validTokens = (segment.tokens ?? []).filter((t) => {
+      const tt = t.text.trim();
+      return tt.length > 0 && !SPECIAL_WHISPER_TOKEN_RE.test(tt) && t.offsets;
+    });
+
+    if (hasMultiWordText && validTokens.length > 0) {
+      let currentWord = "";
+      let currentStartMs: number | null = null;
+      let currentEndMs = 0;
+
+      const flushTokenWord = () => {
+        const w = currentWord.trim();
+        if (w && currentStartMs !== null) {
+          const startSec = currentStartMs / 1000;
+          const endSec = Math.max(startSec, currentEndMs / 1000);
+          result.push({ word: w, startSec, endSec });
+        }
+        currentWord = "";
+        currentStartMs = null;
+        currentEndMs = 0;
+      };
+
+      for (const token of validTokens) {
+        const raw = token.text;
+        const fromMs = token.offsets!.from;
+        const toMs = token.offsets!.to;
+        const startsNewWord = /^\s/.test(raw) && currentWord.length > 0;
+
+        if (startsNewWord) {
+          flushTokenWord();
+        }
+        if (currentStartMs === null) {
+          currentStartMs = fromMs;
+        }
+        currentWord += raw.trimStart();
+        currentEndMs = Math.max(currentEndMs, toMs);
+      }
+      flushTokenWord();
+      continue;
+    }
+
+    if (segment.offsets) {
+      const startSec = segment.offsets.from / 1000;
+      const endSec = Math.max(startSec, segment.offsets.to / 1000);
+      result.push({
+        word: trimmedText,
+        startSec,
+        endSec,
+      });
+    }
+  }
+
+  return result;
+}
+
 export function normalizeWhisperTimestamps(input: WhisperInput): WordTimestamp[] {
+  if (input.transcription && input.transcription.length > 0) {
+    return normalizeWhisperCppTranscription(input.transcription);
+  }
+
   const rawWords: WhisperWordInput[] = input.words
     ? input.words
     : (input.segments ?? []).flatMap((seg) => seg.words ?? []);
@@ -52,6 +150,28 @@ export function normalizeWhisperTimestamps(input: WhisperInput): WordTimestamp[]
     });
   }
   return result;
+}
+
+export function getDurationInFramesFromTimestamps(
+  words: WordTimestamp[],
+  fps: number,
+  opts?: {
+    durationSec?: number;
+    padSec?: number;
+    minFrames?: number;
+  },
+): number {
+  const minFrames = opts?.minFrames ?? 1;
+  if (opts?.durationSec !== undefined && opts.durationSec > 0) {
+    const totalSec = opts.durationSec + (opts.padSec ?? 0);
+    return Math.max(minFrames, Math.ceil(totalSec * fps));
+  }
+  if (words.length === 0) {
+    return minFrames;
+  }
+  const lastEndSec = Math.max(...words.map((w) => w.endSec));
+  const totalSec = lastEndSec + (opts?.padSec ?? 0.35);
+  return Math.max(minFrames, Math.ceil(totalSec * fps));
 }
 
 export function normalizeElevenLabsAlignment(
@@ -90,6 +210,15 @@ export function normalizeElevenLabsAlignment(
       flush();
       continue;
     }
+    if (ch === "—" || ch === "–") {
+      if (wordStart === null) {
+        wordStart = starts[i];
+      }
+      currentWord += ch;
+      wordEnd = Math.max(wordEnd, ends[i]);
+      flush();
+      continue;
+    }
     if (wordStart === null) {
       wordStart = starts[i];
     }
@@ -99,6 +228,41 @@ export function normalizeElevenLabsAlignment(
   flush();
 
   return words;
+}
+
+export function splitEmDashWords(words: WordTimestamp[]): WordTimestamp[] {
+  const result: WordTimestamp[] = [];
+
+  for (const w of words) {
+    const match = w.word.match(/^(.+?[—–])(.+)$/);
+    if (!match) {
+      result.push(w);
+      continue;
+    }
+
+    const left = match[1];
+    const right = match[2];
+    const leftWeight = Math.max(1, left.replace(/[—–]/g, "").length);
+    const rightWeight = Math.max(1, right.length);
+    const totalWeight = leftWeight + rightWeight;
+    const totalDuration = Math.max(0, w.endSec - w.startSec);
+    const splitSec = Number(
+      (w.startSec + (totalDuration * leftWeight) / totalWeight).toFixed(3),
+    );
+
+    result.push({
+      word: left,
+      startSec: w.startSec,
+      endSec: splitSec,
+    });
+    result.push({
+      word: right,
+      startSec: splitSec,
+      endSec: Math.max(splitSec, w.endSec),
+    });
+  }
+
+  return result;
 }
 
 export function getActiveWordIndex(words: WordTimestamp[], timeSec: number): number {
@@ -145,8 +309,14 @@ export function groupWordsIntoLines(
   for (let i = 0; i < words.length; i += 1) {
     const w = words[i];
     const addedLen = current.length === 0 ? w.word.length : w.word.length + 1;
+    const prev = current.length > 0 ? current[current.length - 1] : null;
+    const prevEndsSentence = prev ? /[.?!]["'”’)]*$/.test(prev.word) : false;
+    const hasLongPause = prev ? w.startSec - prev.endSec >= 0.45 : false;
 
-    if (current.length > 0 && currentLen + addedLen > maxCharsPerLine) {
+    if (
+      current.length > 0 &&
+      (prevEndsSentence || hasLongPause || currentLen + addedLen > maxCharsPerLine)
+    ) {
       chunks.push({
         words: current,
         startSec: current[0].startSec,
